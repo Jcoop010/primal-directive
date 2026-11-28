@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, PackagePlus, Plus, ShoppingBag, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { Card, Eyebrow } from "@/components/ui/card";
+import { MerchPosModal } from "@/components/merch-pos-modal";
 import { MetricCard } from "@/components/metric-card";
 import { downloadCsv, longDate, money } from "@/lib/format";
 import { summarizeMerch } from "@/lib/merch-ops";
@@ -32,6 +33,7 @@ function MerchPage() {
   const adjustProduct = useMusician((s) => s.adjustMerchProduct);
   const refundOrder = useMusician((s) => s.refundMerchOrder);
   const [showProductForm, setShowProductForm] = useState(false);
+  const [posOpen, setPosOpen] = useState(false);
   const [productName, setProductName] = useState("");
   const [sku, setSku] = useState("");
   const [size, setSize] = useState("");
@@ -160,7 +162,7 @@ function MerchPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Eyebrow>Merch operations</Eyebrow>
           <h2 className="mt-2 text-xl font-extrabold tracking-tight">Merch & inventory</h2>
@@ -168,10 +170,15 @@ function MerchPage() {
             Know what is in the merch bin, what sells at each show, and what needs reordering before the next run.
           </p>
         </div>
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-surface-2">
-          <ShoppingBag className="size-5 text-accent" />
-        </div>
+        <button
+          type="button"
+          onClick={() => setPosOpen(true)}
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#E25822] px-4 text-xs font-extrabold text-white shadow-[0_6px_24px_rgba(226,88,34,0.32)] hover:bg-[#D35400]"
+        >
+          <ShoppingBag className="size-4" /> Launch Merch Table POS
+        </button>
       </div>
+      <MerchPosModal open={posOpen} onClose={() => setPosOpen(false)} />
 
       <div className="grid grid-cols-2 gap-2.5">
         <MetricCard label="Gross sales" value={money(summary.grossSales)} hint={`less ${money(summary.discounts)} discounts`} />

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowUpRight, Download, MapPin, Navigation, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
+import { TourRouteMap } from "@/components/tour-route-map";
 import { computePreShowYield } from "@/lib/agent-signal-scoring";
 import { buildTourIcsCalendar, estimateTourDriveLeg } from "@/lib/tour-intelligence";
 import { money, longDate } from "@/lib/format";
@@ -153,8 +154,22 @@ function TourPage() {
     toast.success("Exported tour calendar (.ics)");
   }
 
+  const netByGigId = useMemo(() => {
+    const map = new Map<string, { gross: number; costs: number; net: number }>();
+    for (const [id, est] of stopYieldById.entries()) {
+      map.set(id, {
+        gross: est.totalGrossEst,
+        costs: est.roadAndRoomCostEst,
+        net: est.netYieldEst,
+      });
+    }
+    return map;
+  }, [stopYieldById]);
+
   return (
     <div className="space-y-4">
+      <TourRouteMap gigs={gigs} netByGigId={netByGigId} onSelectGig={(id) => openGig(id)} />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Metric label="Projected gross" value={money(tour.expectedGross)} detail="Payout/guarantee + pre-show merch est." />
         <Metric label="Road & linked costs" value={money(tour.expectedCosts)} detail="Pre-show road/room + logged expenses" />

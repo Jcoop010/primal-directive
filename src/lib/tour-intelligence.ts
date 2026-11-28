@@ -414,3 +414,122 @@ export function buildTourIcsCalendar(
   lines.push("END:VCALENDAR");
   return `${lines.join("\r\n")}\r\n`;
 }
+
+export interface ProjectedCityPoint {
+  x: number;
+  y: number;
+  lat: number;
+  lon: number;
+}
+
+/** Projects a US touring city into an 800x440 SVG viewport (lat 24.5..49.5, lon -125..-66.5). */
+export function projectUsCityPoint(city?: string | null): ProjectedCityPoint | null {
+  const coords = lookupCityCoords(city);
+  if (!coords) return null;
+  const [lat, lon] = coords;
+  const minLon = -125;
+  const maxLon = -66.5;
+  const minLat = 24.5;
+  const maxLat = 49.5;
+  const x = round2(40 + ((lon - minLon) / (maxLon - minLon)) * 720);
+  const y = round2(30 + ((maxLat - lat) / (maxLat - minLat)) * 380);
+  return { x, y, lat, lon };
+}
+
+function parseTimeOnDate(isoDate: string, timeStr?: string | null): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate) || !timeStr?.trim()) return null;
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i.exec(timeStr.trim());
+  if (!m) return null;
+  let hours = Number(m[1]);
+  const minutes = Number(m[2] ?? "0");
+  const meridiem = m[3]?.toLowerCase();
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || minutes > 59) return null;
+  if (meridiem === "pm" && hours < 12) hours += 12;
+  if (meridiem === "am" && hours === 12) hours = 0;
+  if (hours > 23) return null;
+  const [y, mo, d] = isoDate.split("-").map(Number);
+  return new Date(y, mo - 1, d, hours, minutes, 0, 0).getTime();
+}
+
+export interface ShowDayHudMilestone {
+  key: "loadIn" | "soundcheck" | "doors" | "set" | "curfew";
+  label: string;
+  timeText: string;
+  state: "past" | "next" | "upcoming" | "tbd";
+}
+
+export interface ShowDayHudState {
+  nextLabel: string | null;
+  countdownText: string | null;
+  progressPercent: number;
+  milestones: ShowDayHudMilestone[];
+}
+
+export function computeShowDayHudState(
+  gig: Pick<
+    Gig,
+    "date" | "loadInTime" | "soundcheckTime" | "doorsTime" | "setTime" | "curfewTime"
+  >,
+  nowMs: number = Date.now(),
+): ShowDayHudState {
+  const defs: Array<{ key: ShowDayHudMilestone["key"]; label: string; raw?: string }> = [
+    { key: "loadIn", label: "Load-in", raw: gig.loadInTime },
+    { key: "soundcheck", label: "Soundcheck", raw: gig.soundcheckTime },
+    { key: "doors", label: "Doors", raw: gig.doorsTime },
+    { key: "set", label: "Set time", raw: gig.setTime },
+    { key: "curfew", label: "Curfew", raw: gig.curfewTime },
+  ];
+
+  const parsed = defs.map((d) => ({
+    ...d,
+    ts: parseTimeOnDate(gig.date, d.raw),
+  }));
+
+  let nextIdx = -1;
+  let pastCount = 0;
+  let scheduledCount = 0;
+  for (let i = 0; i < parsed.length; i += 1) {
+    const ts = parsed[i].ts;
+    if (ts === null) continue;
+    scheduledCount += 1;
+    if (ts <= nowMs) {
+      pastCount += 1;
+    } else if (nextIdx === -1) {
+      nextIdx = i;
+    }
+  }
+
+  const milestones: ShowDayHudMilestone[] = parsed.map((item, idx) => ({
+    key: item.key,
+    label: item.label,
+    timeText: item.raw?.trim() || "TBD",
+    state:
+      item.ts === null
+        ? "tbd"
+        : item.ts <= nowMs
+          ? "past"
+          : idx === nextIdx
+            ? "next"
+            : "upcoming",
+  }));
+
+  let nextLabel: string | null = null;
+  let countdownText: string | null = null;
+  if (nextIdx !== -1 && parsed[nextIdx].ts !== null) {
+    nextLabel = parsed[nextIdx].label;
+    const diffSec = Math.max(0, Math.floor((parsed[nextIdx].ts! - nowMs) / 1000));
+    const days = Math.floor(diffSec / 86400);
+    const hrs = Math.floor((diffSec % 86400) / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+    const secs = diffSec % 60;
+    countdownText =
+      days > 0
+        ? `${days}d ${String(hrs).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m`
+        : `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  const progressPercent =
+    scheduledCount === 0 ? 0 : Math.round((pastCount / scheduledCount) * 100);
+
+  return { nextLabel, countdownText, progressPercent, milestones };
+}
