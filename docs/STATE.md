@@ -8,7 +8,7 @@
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0015` landed cleanly on `main` (`aac7a9e`, `dpl_57m1m2qtVA3NLaNZGVn697o71FYG`). |
+| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`790bf7d`, `dpl_Dhra2t5YhkDHdiJCsUuHFNnVM4Q7`). |
 | **Production Database (Neon `neon-cerulean-candle`)** | **ACTIVE_HEALTHY (IPv4, No Auto-Pause)** | Replaced suspended Vercel Supabase stores (`supabase-carmine-lever`, `supabase-camel-flame`). `DATABASE_URL` auto-injected in Production & Preview. |
 | **Auth & Sign-In** | **PASS (Google + Email/Pass Live)** | `scripts/oauth-state-smoke.mjs` passed (`HTTP 200`, host-only `__Host-` state cookie). Microsoft OAuth ready once Entra creds are verified. |
 | **Band Discovery, Scoring & Conversion (`/signals` → `/gigs`)** | **LIVE & CLOSED-LOOP** | `POST /api/intake/agent-signal` (Bearer `AGENT_WEBHOOK_SECRET`) scores band/live-music signals (`0011`), surfaces them on `/signals`, and converts them idempotently into `status: "lead"` gigs (`0012`) linked to `/gigs?gig=<id>`. |
@@ -23,6 +23,16 @@
 ---
 
 ## Recent Agent Handoffs
+
+### 2026-11-28 09:26 EST — Antigravity
+- **Tour Intelligence, Splits, Venue Memory & `.ics` Sync (`feat/tour-intelligence-splits-ics`):** Created pure `src/lib/tour-intelligence.ts` (`computeBandSettlementSplits`, `buildVenueMemory`, `estimateTourDriveLeg`, `buildTourIcsCalendar`) and unit suite `src/lib/tour-intelligence.test.ts`.
+- **Financial Truth & Road Logistics UI:** Wired **Venue Memory**, 1-click **`Pull from /merch`**, **Band Fund % + Per-Member Split Payouts**, **Copy Settlement Receipt**, and idempotent **Post to `/money` ledger** into `GigDrawer` (`src/components/forms.tsx`); added stop-to-stop **Drive/Mileage/Fuel legs** (with `>=6h` fatigue warnings) and **`Export .ics`** to `/tour` (`src/routes/tour.tsx`) and `/calendar` (`src/routes/calendar.tsx`); added **Next Booked Show Countdown + Open Day Sheet** strip to Command Center (`src/routes/board.tsx`).
+- **Verification & Next Step:** Running full unit/script tests, `typecheck`, `lint`, and `vite build`, then opening PR, merging on green CI, promoting to production, and verifying live routes.
+
+### 2026-11-28 08:28 EST — Antigravity
+- **PR #285 Merged & Live (`main@790bf7d`, `dpl_Dhra2t5YhkDHdiJCsUuHFNnVM4Q7`):** Squash-merged `feat/show-advance-day-sheet` into `main` (`790bf7d095feefd19b5aa0b1ca1e0977acb4c1cb`) after green CI (`validate`, `verify`, preview deploy), confirmed `[migrate] applied 0016_show_advance_day_sheet.sql` on Neon Postgres `neon-cerulean-candle`, and promoted `primal-directive-hqyi68nhr-loose-ends-co.vercel.app` to `https://primal-directive-loose-ends-co.vercel.app`.
+- **All Live Production Checks PASSED (Zero Extra Test Rows):** `GET /api/health` → `200` (`commit: 790bf7d095feefd19b5aa0b1ca1e0977acb4c1cb`), `scripts/oauth-state-smoke.mjs` → `200`, `GET /signals` → `200` (6,322B), `GET /gigs` → `200` (5,935B), and `GET /day-sheet` → `200` (6,034B).
+- **Next Step:** Open a booked or hold gig in `GigDrawer` (`/gigs?gig=<id>`), fill out **Section 5: Show advance & day-of-show logistics**, test **Copy Advance Email** and **Copy Band Call-Sheet**, and open **`/day-sheet?gig=<id>`** to verify `Print / Save PDF`.
 
 ### 2026-11-27 23:32 EST — Antigravity
 - **Migration `0016` & Show Advance Helpers (`feat/show-advance-day-sheet`):** Added `migrations/0016_show_advance_day_sheet.sql` (`load_in_time`, `soundcheck_time`, `doors_time`, `set_time`, `curfew_time`, `venue_address`, `parking_load_in_notes`, `production_contact`, `backline_wifi_notes`, `guest_list_hospitality`, registered in `scripts/migration-plan.test.mjs`), extended `Gig` & `gigSchema`, and added pure `buildVenueAdvanceEmail()` and `buildBandCallSheetText()` helpers in `src/lib/agent-signal-scoring.ts`.

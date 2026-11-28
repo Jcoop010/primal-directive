@@ -10,6 +10,8 @@ import {
   buildVenueAdvanceEmail,
   computePostShowSettlement,
 } from "@/lib/agent-signal-scoring";
+import { summarizeMerch } from "@/lib/merch-ops";
+import { buildVenueMemory, computeBandSettlementSplits } from "@/lib/tour-intelligence";
 import { suggestedFollowUp, bookingDraft } from "@/lib/booking-workflow";
 import { useMusician } from "@/lib/store";
 import {
@@ -156,6 +158,35 @@ function GigForm({
   );
   const [draftCopied, setDraftCopied] = useState(false);
   const [advanceCopied, setAdvanceCopied] = useState<"email" | "call" | null>(null);
+  const [bandFundPercent, setBandFundPercent] = useState("20");
+  const [receiptCopied, setReceiptCopied] = useState(false);
+
+  const allGigs = useMusician((s) => s.gigs);
+  const people = useMusician((s) => s.people);
+  const moneyEntries = useMusician((s) => s.money);
+  const addMoney = useMusician((s) => s.addMoney);
+  const merchProducts = useMusician((s) => s.merchProducts);
+  const merchSales = useMusician((s) => s.merchSales);
+  const merchOrders = useMusician((s) => s.merchOrders);
+  const merchRefunds = useMusician((s) => s.merchRefunds);
+
+  const venueMemory = initial
+    ? buildVenueMemory({ id: initial.id, venue: venue || initial.venue, name: name || initial.name, city: city || initial.city }, allGigs)
+    : null;
+  const linkedMerchGross = initial?.id
+    ? summarizeMerch(
+        merchProducts,
+        merchSales.filter((sale) => sale.gigId === initial.id),
+        merchOrders,
+        merchRefunds,
+      ).netSales
+    : 0;
+  const alreadyPostedToLedger = Boolean(
+    initial?.id &&
+      moneyEntries.some(
+        (entry) => entry.gigId === initial.id && entry.label.startsWith("[Settlement]"),
+      ),
+  );
 
   const settlement = computePostShowSettlement({
     guaranteeOrSplitEst: Number(guaranteeOrSplitEst) || 0,
@@ -170,6 +201,63 @@ function GigForm({
     settledAt: initial?.settledAt,
   });
   const yieldEst = settlement.forecast;
+  const splits = computeBandSettlementSplits(
+    {
+      venue: venue.trim() || name.trim() || "Show",
+      date,
+      actualPayout: settlement.actualPayout,
+      actualMerchGross: settlement.actualMerchGross,
+      actualRoadAndRoomCost: settlement.actualRoadAndRoomCost,
+      netYield: settlement.actualNetYield,
+      bandFundPercent: Number(bandFundPercent) || 0,
+    },
+    people,
+  );
+
+  function copySettlementReceipt() {
+    void navigator.clipboard
+      ?.writeText(splits.receiptText)
+      .then(() => {
+        setReceiptCopied(true);
+        toast.success("Settlement receipt copied");
+        window.setTimeout(() => setReceiptCopied(false), 2000);
+      })
+      .catch(() => toast.error("Could not copy settlement receipt"));
+  }
+
+  function postSettlementToLedger() {
+    if (!initial?.id || !settlement.hasActuals || alreadyPostedToLedger) return;
+    const labelBase = `[Settlement] ${venue.trim() || name.trim() || "Show"}`;
+    const entryDate = date || todayIso();
+    if (settlement.actualPayout > 0) {
+      addMoney({
+        type: "collected",
+        amount: settlement.actualPayout,
+        label: `${labelBase} — Payout`,
+        date: entryDate,
+        gigId: initial.id,
+      });
+    }
+    if (settlement.actualMerchGross > 0) {
+      addMoney({
+        type: "collected",
+        amount: settlement.actualMerchGross,
+        label: `${labelBase} — Merch`,
+        date: entryDate,
+        gigId: initial.id,
+      });
+    }
+    if (settlement.actualRoadAndRoomCost > 0) {
+      addMoney({
+        type: "cost",
+        amount: settlement.actualRoadAndRoomCost,
+        label: `${labelBase} — Road & Room`,
+        date: entryDate,
+        gigId: initial.id,
+      });
+    }
+    toast.success("Settlement posted to /money ledger");
+  }
 
   function copyOutreachDraft() {
     if (!outreachDraft.trim()) return;
@@ -464,6 +552,21 @@ function GigForm({
             </span>
           ) : null}
         </div>
+        {venueMemory ? (
+          <div className="rounded-lg border border-info/40 bg-info/10 px-3 py-2 text-xs text-info">
+            <div className="font-semibold">Venue memory · {venueMemory.headline}</div>
+            {venueMemory.lastProductionContact || venueMemory.lastParkingNote ? (
+              <div className="mt-0.5 text-[11px] text-soft">
+                {[
+                  venueMemory.lastProductionContact ? `PM: ${venueMemory.lastProductionContact}` : null,
+                  venueMemory.lastParkingNote ? `Load-in: ${venueMemory.lastParkingNote}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Show payout / door est. ($)">
             <Input
@@ -794,6 +897,88 @@ function GigForm({
             placeholder="Door split payout, merch table highlights, hotel/gas notes…"
           />
         </Field>
+        <div className="space-y-2.5 rounded-lg border border-line bg-bg/70 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-fg">Band split &amp; ledger sync</span>
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+              <span>Band fund %</span>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={bandFundPercent}
+                onChange={(e) => setBandFundPercent(e.target.value)}
+                className="tabular w-14 rounded border border-line bg-surface px-2 py-1 text-right text-xs text-fg"
+              />
+            </label>
+          </div>
+          {settlement.hasActuals ? (
+            <div className="space-y-1 text-xs">
+              <div className="flex items-center justify-between text-soft">
+                <span>Band fund ({splits.bandFundPercent}%)</span>
+                <span className="tabular font-semibold text-fg">
+                  ${splits.bandFundAmount.toFixed(2)}
+                </span>
+              </div>
+              {splits.memberPayouts.length > 0 ? (
+                splits.memberPayouts.map((member) => (
+                  <div key={member.id} className="flex items-center justify-between text-muted">
+                    <span>
+                      {member.name} ({member.percent}%)
+                    </span>
+                    <span className="tabular font-semibold text-live">
+                      ${member.amount.toFixed(2)}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-[11px] text-muted">
+                  Add bandmates in People (role: Band) to auto-itemize member payouts.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-[11px] text-muted">
+              Enter actuals above to calculate band fund + per-member splits and sync to /money.
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {linkedMerchGross > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setActualMerchGross(String(Math.round(linkedMerchGross * 100) / 100));
+                  toast.success(`Pulled $${linkedMerchGross.toFixed(2)} from /merch`);
+                }}
+                className="min-h-9 rounded-lg border border-accent/50 bg-accent/10 px-3 text-xs font-semibold text-accent hover:bg-accent/20"
+              >
+                Pull ${linkedMerchGross.toFixed(0)} from /merch
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={!settlement.hasActuals}
+              onClick={copySettlementReceipt}
+              className={`min-h-9 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:opacity-40 ${
+                receiptCopied
+                  ? "border-live/60 bg-live/15 text-live"
+                  : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]"
+              }`}
+            >
+              {receiptCopied ? "Copied!" : "Copy Settlement Receipt"}
+            </button>
+            {initial?.id ? (
+              <button
+                type="button"
+                disabled={!settlement.hasActuals || alreadyPostedToLedger}
+                onClick={postSettlementToLedger}
+                className="min-h-9 rounded-lg border border-live/50 bg-live/12 px-3 text-xs font-bold text-live hover:bg-live/20 disabled:opacity-40"
+              >
+                {alreadyPostedToLedger ? "Posted to /money ✓" : "Post to /money ledger"}
+              </button>
+            ) : null}
+          </div>
+        </div>
       </section>
 
       {/* Section 5: Show Advance & Day-of-Show Logistics */}
