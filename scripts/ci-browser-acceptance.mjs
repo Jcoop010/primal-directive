@@ -93,6 +93,7 @@ try {
   await page.getByLabel("Date", { exact: true }).fill("2027-06-12");
   await page.getByLabel("Fee", { exact: true }).fill("500");
   await page.getByLabel("Status", { exact: true }).selectOption("booked");
+  await page.getByRole("tab", { name: "Pitch", exact: true }).click();
   await page.getByLabel("Next booking follow-up", {exact:true}).fill("2027-05-20");
   await page.getByLabel("Official research source", {exact:true}).fill("https://example.invalid/fictional-qa");
   await page.getByRole("button", {name:"Prepare personalized pitch",exact:true}).click();
