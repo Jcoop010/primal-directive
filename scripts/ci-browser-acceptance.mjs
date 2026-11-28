@@ -202,6 +202,7 @@ try {
   await recover("/gigs");
   assert.equal((await state()).gigs.find(gig => gig.name === "Fictional mobile booking").fee, 125.5);
   await page.locator('main button').filter({hasText:"Fictional mobile booking"}).first().click();
+  await page.getByRole("tab", { name: "Pitch", exact: true }).click();
   await page.getByText("Edit venue facts and evidence", {exact:true}).click();
   await page.getByLabel("Venue capacity", {exact:true}).fill("180");
   await page.getByLabel("Capacity evidence URL", {exact:true}).fill("https://example.invalid/fictional-capacity");
