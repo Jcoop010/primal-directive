@@ -1,8 +1,10 @@
 import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, MapPin, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Download, MapPin, Navigation, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { computePreShowYield } from "@/lib/agent-signal-scoring";
+import { buildTourIcsCalendar, estimateTourDriveLeg } from "@/lib/tour-intelligence";
 import { money, longDate } from "@/lib/format";
 import { summarizeTour } from "@/lib/tour-economics";
 import { summarizeMerch } from "@/lib/merch-ops";
@@ -22,6 +24,7 @@ function Metric({ label, value, detail }: { label: string; value: string; detail
 
 function TourPage() {
   const gigs = useMusician((s) => s.gigs);
+  const profile = useMusician((s) => s.profile);
   const openGig = useMusician((s) => s.openGig);
   const entries = useMusician((s) => s.money);
   const merchSales = useMusician((s) => s.merchSales);
@@ -119,6 +122,37 @@ function TourPage() {
     return aDate.localeCompare(bDate);
   });
 
+  const driveLegs = useMemo(() => {
+    const legs = new Map<string, ReturnType<typeof estimateTourDriveLeg>>();
+    let totalMiles = 0;
+    let totalFuel = 0;
+    let fatigueCount = 0;
+    for (let i = 0; i < stopsByDate.length - 1; i += 1) {
+      const curr = gigs.find((g) => g.id === stopsByDate[i].id);
+      const next = gigs.find((g) => g.id === stopsByDate[i + 1].id);
+      const leg = estimateTourDriveLeg(curr?.city, next?.city);
+      if (leg) {
+        legs.set(stopsByDate[i].id, leg);
+        totalMiles += leg.miles;
+        totalFuel += leg.estFuelCost;
+        if (leg.isFatigueLeg) fatigueCount += 1;
+      }
+    }
+    return { legs, totalMiles, totalFuel, fatigueCount };
+  }, [stopsByDate, gigs]);
+
+  function downloadTourIcs() {
+    const ics = buildTourIcsCalendar(gigs, profile.artistName);
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "primal-directive-tour.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Exported tour calendar (.ics)");
+  }
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -143,9 +177,31 @@ function TourPage() {
       </Card>
 
       <div>
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold">Tour stops</h3>
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{tour.stopCount} stops</span>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold">Tour stops &amp; drive legs</h3>
+            {driveLegs.totalMiles > 0 ? (
+              <p className="mt-0.5 text-xs text-muted">
+                Est. road total: <span className="tabular font-semibold text-fg">~{driveLegs.totalMiles.toLocaleString()} mi</span> ·{" "}
+                <span className="tabular font-semibold text-fg">~${driveLegs.totalFuel} fuel</span>
+                {driveLegs.fatigueCount > 0 ? (
+                  <span className="ml-1.5 font-semibold text-warn">
+                    · {driveLegs.fatigueCount} long leg{driveLegs.fatigueCount > 1 ? "s" : ""} (&ge;6h)
+                  </span>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{tour.stopCount} stops</span>
+            <button
+              type="button"
+              onClick={downloadTourIcs}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+            >
+              <Download className="size-3.5 text-[#E25822]" /> Export .ics
+            </button>
+          </div>
         </div>
 
         {stopsByDate.length === 0 ? (
@@ -165,9 +221,10 @@ function TourPage() {
               const status = gig?.status ?? "lead";
               const merch = merchByGig.get(stop.id);
               const yieldEst = stopYieldById.get(stop.id);
+              const driveLeg = driveLegs.legs.get(stop.id);
               return (
+                <div key={stop.id} className="space-y-2">
                 <button
-                  key={stop.id}
                   type="button"
                   onClick={() => openGig(stop.id)}
                   className="block w-full text-left"
@@ -213,6 +270,25 @@ function TourPage() {
                   </div>
                 </Card>
                 </button>
+                {driveLeg ? (
+                  <div className="mx-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line/70 bg-bg/60 px-3 py-1.5 text-[11px] text-muted">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Navigation className="size-3 text-[#E25822]" />
+                      <span className="font-semibold text-soft">
+                        {driveLeg.fromCity} → {driveLeg.toCity}
+                      </span>
+                      <span className="tabular">
+                        · ~{driveLeg.miles} mi · {driveLeg.driveLabel} · ~${driveLeg.estFuelCost} fuel
+                      </span>
+                    </span>
+                    {driveLeg.isFatigueLeg ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-warn/50 bg-warn/15 px-2 py-0.5 text-[10px] font-bold text-warn">
+                        <AlertTriangle className="size-3" /> Long drive (&ge;6h)
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                </div>
               );
             })}
           </div>

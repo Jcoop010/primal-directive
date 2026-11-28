@@ -1,11 +1,13 @@
 import { CLOSED_BOOKING_STATUSES } from "@/lib/types";
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Route as RouteIcon, Calculator } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Route as RouteIcon, Calculator } from "lucide-react";
+import { toast } from "sonner";
 import { Card, Eyebrow } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { StatusBadge } from "@/components/status-badge";
 import { longDate, toIsoDay, money } from "@/lib/format";
+import { buildTourIcsCalendar } from "@/lib/tour-intelligence";
 import { useMusician } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -85,7 +87,26 @@ function CalendarPage() {
 
   return (
     <div>
-      <Eyebrow>Calendar</Eyebrow>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <Eyebrow>Calendar</Eyebrow>
+        <button
+          type="button"
+          onClick={() => {
+            const ics = buildTourIcsCalendar(gigs, useMusician.getState().profile.artistName);
+            const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "primal-directive-tour.ics";
+            a.click();
+            URL.revokeObjectURL(url);
+            toast.success("Exported tour calendar (.ics)");
+          }}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+        >
+          <Download className="size-3.5 text-[#E25822]" /> Export .ics
+        </button>
+      </div>
       {followUps.length > 0 && (
         <Card className="mb-4">
           <h2 className="font-display text-lg font-semibold">Booking follow-ups</h2>

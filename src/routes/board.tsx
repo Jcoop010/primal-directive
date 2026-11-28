@@ -83,6 +83,42 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
 
   return (
     <div className={embedded ? "min-w-0 space-y-4" : "space-y-7"}>
+      {nextShow ? (
+        <section
+          aria-label="Next show countdown"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#243652] bg-[#0A1628]/95 px-5 py-4 shadow-card"
+        >
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E25822]">
+              Next Booked Show · {longDate(nextShow.date)}
+            </div>
+            <div className="mt-1 truncate font-display text-lg font-extrabold text-fg">
+              {nextShow.venue || nextShow.name}
+              {nextShow.city ? <span className="font-normal text-soft"> · {nextShow.city}</span> : null}
+            </div>
+            <div className="mt-0.5 text-xs text-muted">
+              {nextShow.loadInTime || nextShow.setTime
+                ? `Load-in ${nextShow.loadInTime || "TBD"} · Set ${nextShow.setTime || "TBD"}`
+                : "Open Day Sheet to finalize load-in, parking, and call-sheet"}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/day-sheet"
+              search={{ gig: nextShow.id }}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
+            >
+              Open Day Sheet <ArrowRight className="size-3.5" />
+            </Link>
+            <Link
+              to="/signals"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+            >
+              Scout Signals
+            </Link>
+          </div>
+        </section>
+      ) : null}
       {!embedded ? <section aria-label="Career command overview" className="command-surface relative isolate overflow-hidden rounded-[24px] px-5 py-7 sm:px-8 sm:py-9">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-grid" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" />
