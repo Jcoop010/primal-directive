@@ -4,7 +4,9 @@ import {
   buildTourIcsCalendar,
   buildVenueMemory,
   computeBandSettlementSplits,
+  computeShowDayHudState,
   estimateTourDriveLeg,
+  projectUsCityPoint,
 } from "./tour-intelligence.ts";
 import type { Gig } from "./types.ts";
 
@@ -147,4 +149,35 @@ test("buildTourIcsCalendar produces valid RFC 5545 VCALENDAR with booked and hol
   assert.match(ics, /DTSTART;VALUE=DATE:20270508/);
   assert.doesNotMatch(ics, /Lead Room/);
   assert.match(ics, /END:VCALENDAR/);
+});
+
+test("projectUsCityPoint projects known US touring cities inside SVG viewport", () => {
+  const nash = projectUsCityPoint("Nashville, TN");
+  const chi = projectUsCityPoint("Chicago, IL");
+  assert.ok(nash && chi);
+  assert.ok(nash.x > 40 && nash.x < 760);
+  assert.ok(nash.y > 30 && nash.y < 410);
+  assert.ok(chi.y < nash.y, "Chicago should project north (smaller y) of Nashville");
+  assert.equal(projectUsCityPoint("Atlantis, ZZ"), null);
+});
+
+test("computeShowDayHudState tracks next milestone countdown and progress", () => {
+  const now = new Date(2027, 4, 8, 18, 0, 0).getTime(); // 2027-05-08 6:00 PM local
+  const hud = computeShowDayHudState(
+    {
+      date: "2027-05-08",
+      loadInTime: "5:00 PM",
+      soundcheckTime: "5:45 PM",
+      doorsTime: "7:00 PM",
+      setTime: "8:30 PM",
+      curfewTime: "11:30 PM",
+    },
+    now,
+  );
+  assert.equal(hud.nextLabel, "Doors");
+  assert.equal(hud.countdownText, "01:00:00");
+  assert.equal(hud.progressPercent, 40);
+  assert.equal(hud.milestones[0]?.state, "past");
+  assert.equal(hud.milestones[2]?.state, "next");
+  assert.equal(hud.milestones[3]?.state, "upcoming");
 });

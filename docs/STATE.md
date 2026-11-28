@@ -8,7 +8,7 @@
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`374e817`, `dpl_A44SiJD39n8Uyt6jam8F8qczYVkW`). |
+| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`77025d8`, `dpl_GknMLeTAMBfGaqY9CoBqa43vEe4B`). |
 | **Production Database (Neon `neon-cerulean-candle`)** | **ACTIVE_HEALTHY (IPv4, No Auto-Pause)** | Replaced suspended Vercel Supabase stores (`supabase-carmine-lever`, `supabase-camel-flame`). `DATABASE_URL` auto-injected in Production & Preview. |
 | **Auth & Sign-In** | **PASS (Google + Email/Pass Live)** | `scripts/oauth-state-smoke.mjs` passed (`HTTP 200`, host-only `__Host-` state cookie). Microsoft OAuth ready once Entra creds are verified. |
 | **Band Discovery, Scoring & Conversion (`/signals` → `/gigs`)** | **LIVE & CLOSED-LOOP** | `POST /api/intake/agent-signal` (Bearer `AGENT_WEBHOOK_SECRET`) scores band/live-music signals (`0011`), surfaces them on `/signals`, and converts them idempotently into `status: "lead"` gigs (`0012`) linked to `/gigs?gig=<id>`. |
@@ -23,6 +23,11 @@
 ---
 
 ## Recent Agent Handoffs
+
+### 2026-11-28 17:55 EST — Antigravity
+- **Immersive Flight-Deck Map, MPC Merch POS & Show Day HUD (`feat/immersive-flightdeck-pos-hud`):** Built `src/components/tour-route-map.tsx` (interactive glowing US Touring Route Map with color-coded drive arcs, corridor lead beacons, live HUD telemetry, and Recharts Stop-by-Stop Net Yield Horizon chart) wired into `/tour`.
+- **MPC-Style Live Merch Table POS & Show Day HUD:** Created `src/components/merch-pos-modal.tsx` (full-screen tactile pad grid, live stock counters, Quick Cash Tender + Change Due, optional Web Audio synth clicks, show-linked checkout) launched from `/merch`; added live 1-second Show Day Countdown HUD + **Backstage Red** night-vision mode to `/day-sheet` (`src/routes/day-sheet.tsx`).
+- **Verification & Next Step:** Added unit tests for `projectUsCityPoint()` and `computeShowDayHudState()` in `src/lib/tour-intelligence.test.ts`; running all verification gates, opening PR, merging on green CI, promoting to production, and verifying live.
 
 ### 2026-11-28 09:47 EST — Antigravity
 - **Next-Level UI/UX & Interactions (`feat/next-level-ux-interactions`):** Refactored `GigDrawer` (`src/components/forms.tsx`) into a **4-tab command drawer** (`Overview` · `Economics` · `Advance` · `Pitch`) right beneath the sticky Net-Yield & Settlement header; added Linear-style keyboard triage (`J/K`, `C`, `A`, `E`, `/`) + shimmer skeletons on `/signals` (`src/routes/signals.tsx`) and `↑`/`↓`/`Enter` keyboard navigation inside `⌘K` (`src/components/app-shell.tsx`).

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Check,
   ClipboardCopy,
   Clock,
+  Eye,
   FileText,
   Mail,
   MapPin,
@@ -22,6 +23,7 @@ import {
   buildVenueAdvanceEmail,
   computePreShowYield,
 } from "@/lib/agent-signal-scoring";
+import { computeShowDayHudState } from "@/lib/tour-intelligence";
 import { longDate, money } from "@/lib/format";
 import { useMusician } from "@/lib/store";
 import { BOOKING_STAGE_LABEL, GIG_STATUS_LABEL } from "@/lib/types";
@@ -39,6 +41,13 @@ function RoadDaySheetPage() {
   const profile = useMusician((s) => s.profile);
   const openGig = useMusician((s) => s.openGig);
   const [copiedKind, setCopiedKind] = useState<"call" | "advance" | null>(null);
+  const [redMode, setRedMode] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const gig = gigId ? gigs.find((item) => item.id === gigId) : undefined;
   const upcomingShows = gigs
@@ -130,6 +139,7 @@ function RoadDaySheetPage() {
 
   const advanceEmail = buildVenueAdvanceEmail(gig, profile.artistName);
   const callSheetText = buildBandCallSheetText(gig);
+  const hud = computeShowDayHudState(gig, nowMs);
   const mapsQuery = [gig.venueAddress?.trim() || gig.venue?.trim() || gig.name, gig.city?.trim()]
     .filter(Boolean)
     .join(", ");
@@ -186,6 +196,19 @@ function RoadDaySheetPage() {
           </button>
           <button
             type="button"
+            aria-pressed={redMode}
+            onClick={() => setRedMode((v) => !v)}
+            className={cn(
+              "inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
+              redMode
+                ? "border-red-500/70 bg-red-950 text-red-300"
+                : "border-line-strong bg-surface-2 text-fg hover:border-red-500/60",
+            )}
+          >
+            <Eye className="size-3.5" /> {redMode ? "Stage Red: ON" : "Backstage Red"}
+          </button>
+          <button
+            type="button"
             onClick={() => window.print()}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
           >
@@ -194,8 +217,54 @@ function RoadDaySheetPage() {
         </div>
       </div>
 
+      {/* Live Show Day Countdown HUD */}
+      {hud.nextLabel && hud.countdownText ? (
+        <section
+          aria-label="Live show day countdown"
+          className={cn(
+            "rounded-2xl border p-4 print:hidden",
+            redMode
+              ? "border-red-900/80 bg-[#140404] text-red-300"
+              : "border-[#E25822]/45 bg-[#0A1628]/95 text-fg",
+          )}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "size-2 animate-pulse rounded-full",
+                  redMode ? "bg-red-500" : "bg-[#E25822]",
+                )}
+              />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em]">
+                Next Milestone · {hud.nextLabel}
+              </span>
+            </div>
+            <div className="tabular font-display text-xl font-extrabold tracking-tight">
+              {hud.countdownText}
+            </div>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-bg/80">
+            <div
+              className={cn(
+                "h-full rounded-full transition-[width]",
+                redMode ? "bg-red-500" : "bg-[#E25822]",
+              )}
+              style={{ width: `${Math.max(6, hud.progressPercent)}%` }}
+            />
+          </div>
+        </section>
+      ) : null}
+
       {/* Printable Road Day Sheet Surface */}
-      <article className="space-y-4 rounded-2xl border border-[#243652] bg-[#0A1628]/95 p-5 shadow-card sm:p-6 print:rounded-none print:border-neutral-300 print:bg-white print:p-4 print:text-black print:shadow-none">
+      <article
+        className={cn(
+          "space-y-4 rounded-2xl border p-5 shadow-card sm:p-6 print:rounded-none print:border-neutral-300 print:bg-white print:p-4 print:text-black print:shadow-none",
+          redMode
+            ? "border-red-900/80 bg-[#140404] text-red-200 [&_*]:!border-red-950/80"
+            : "border-[#243652] bg-[#0A1628]/95",
+        )}
+      >
         {/* Header */}
         <header className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-start sm:justify-between print:border-neutral-300">
           <div className="min-w-0">
