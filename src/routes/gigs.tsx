@@ -10,6 +10,7 @@ import { researchStatus, venueEvidenceSources } from "@/lib/venue-research";
 import type { Gig } from "@/lib/types";
 import { LayoutGrid, List, Search, CalendarClock } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Card, Eyebrow } from "@/components/ui/card";
 import { EmptyState } from "@/components/empty-state";
 import { downloadCsv, money } from "@/lib/format";
@@ -134,7 +135,28 @@ function GigsPage() {
   const missingContact = active.filter((g) => !g.outreachContact?.trim() && !(g.bookingContactName && g.bookingContactSourceUrl));
   const [attentionFilter, setAttentionFilter] = useState<"all" | "unsourced" | "contact">("all");
   const [runFilter, setRunFilter] = useState<string>("all");
+  const [draggingGigId, setDraggingGigId] = useState<string | null>(null);
+  const [dropStage, setDropStage] = useState<GigStatus | null>(null);
   const runRollup = computeMultiDateRunRollup(gigs, runFilter);
+
+  const NEXT_STAGE: Partial<Record<GigStatus, GigStatus>> = {
+    lead: "outreach",
+    outreach: "hold",
+    hold: "booked",
+    booked: "completed",
+  };
+
+  function moveGigStage(gig: Gig, nextStatus: GigStatus) {
+    if (gig.status === nextStatus) return;
+    const prevStatus = gig.status;
+    updateGig(gig.id, { status: nextStatus });
+    toast.success(`Moved ${gig.venue || gig.name} → ${GIG_STATUS_LABEL[nextStatus]}`, {
+      action: {
+        label: "Undo",
+        onClick: () => updateGig(gig.id, { status: prevStatus }),
+      },
+    });
+  }
 
   const filtered = filter === "all" ? gigs : gigs.filter((g) => g.status === filter);
   const shown = filtered.filter((g) => (runRollup.selectedRun === "all" || getGigRunGroup(g) === runRollup.selectedRun) && (!followUpOnly || (ACTIVE_BOOKING_STATUSES.includes(g.status) && Boolean(g.outreachNextFollowUp && g.outreachNextFollowUp <= today))) && (attentionFilter === "all" || (ACTIVE_BOOKING_STATUSES.includes(g.status) && (attentionFilter === "unsourced" ? !g.researchSourceUrl : (!g.outreachContact?.trim() && !(g.bookingContactName && g.bookingContactSourceUrl))))) && [g.name, g.venue, g.city, g.outreachContact, g.runLabel ?? "", g.corridor ?? ""].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
@@ -398,19 +420,27 @@ function GigsPage() {
           {visibleStages.length === 0 && <div className="command-surface rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">No opportunities match the current filters.</div>}
           {visibleStages.map((status) => {
             const items = shown.filter((gig) => gig.status === status);
-            return <div key={status} className={cn("command-surface min-w-0 rounded-2xl p-3", items.length === 0 && (shown.length > 0 || status !== (filter === 'all' ? 'lead' : filter)) && "hidden md:block")}>
+            return <div key={status} onDragOver={(event) => { event.preventDefault(); if (dropStage !== status) setDropStage(status); }} onDragLeave={() => { if (dropStage === status) setDropStage(null); }} onDrop={(event) => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain") || draggingGigId; setDropStage(null); setDraggingGigId(null); const dropped = gigs.find((g) => g.id === id); if (dropped) moveGigStage(dropped, status); }} className={cn("command-surface min-w-0 rounded-2xl p-3 transition-shadow", dropStage === status && "ring-2 ring-[#E25822]/70", items.length === 0 && (shown.length > 0 || status !== (filter === 'all' ? 'lead' : filter)) && "hidden md:block")}>
               <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-3"><h2 className="text-xs font-bold uppercase tracking-wider text-soft">{GIG_STATUS_LABEL[status]}</h2><span className="rounded-full bg-surface-2 px-2 py-1 text-[11px] font-bold tabular text-muted">{items.length}</span></div>
               <div className="space-y-2">
-                {items.map((gig) => <div key={gig.id} className="overflow-hidden rounded-xl border border-line bg-bg/80"><button type="button" onClick={() => openGig(gig.id)} className="w-full rounded-xl border border-line bg-bg/80 p-3 text-left transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                {items.map((gig) => {
+                  const nextStage = NEXT_STAGE[gig.status];
+                  return <div key={gig.id} draggable onDragStart={(event) => { event.dataTransfer.setData("text/plain", gig.id); setDraggingGigId(gig.id); }} onDragEnd={() => { setDraggingGigId(null); setDropStage(null); }} className={cn("overflow-hidden rounded-xl border border-line bg-bg/80 transition-opacity", draggingGigId === gig.id && "opacity-50")}><button type="button" onClick={() => openGig(gig.id)} className="w-full rounded-xl border border-line bg-bg/80 p-3 text-left transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                   <BookingSummary gig={gig} today={today} />
                 </button>
-                {(gig.status === "booked" || gig.status === "hold" || gig.bookingStage === "hold_confirmed" || gig.bookingStage === "advance_in_progress") ? (
-                  <div className="flex items-center justify-between gap-2 border-t border-line/60 px-3 py-2 text-[11px]">
-                    <span className="truncate text-muted">
-                      {gig.loadInTime || gig.setTime
-                        ? `Load-in ${gig.loadInTime || "TBD"} · Set ${gig.setTime || "TBD"}`
-                        : "Show advance ready"}
-                    </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 px-3 py-2 text-[11px]">
+                  <div className="flex items-center gap-2">
+                    {nextStage ? (
+                      <button
+                        type="button"
+                        onClick={() => moveGigStage(gig, nextStage)}
+                        className="rounded-md border border-line-strong bg-surface-2 px-2 py-1 text-[10px] font-bold text-fg hover:border-[#E25822] hover:text-[#ffb088]"
+                      >
+                        → {GIG_STATUS_LABEL[nextStage]}
+                      </button>
+                    ) : null}
+                  </div>
+                  {(gig.status === "booked" || gig.status === "hold" || gig.bookingStage === "hold_confirmed" || gig.bookingStage === "advance_in_progress") ? (
                     <Link
                       to="/day-sheet"
                       search={{ gig: gig.id }}
@@ -418,8 +448,8 @@ function GigsPage() {
                     >
                       Day Sheet →
                     </Link>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
                 <details className="px-3 pb-3 text-xs"><summary className="cursor-pointer py-2 text-muted hover:text-accent">More details & venue evidence</summary>
                   <div className="mb-3 grid grid-cols-2 gap-3 rounded-lg border border-line bg-surface-2/40 p-3 text-[11px]">
                     <div><span className="text-muted">Outreach contact</span><div className="break-words font-semibold">{gig.outreachContact || "Not recorded"}</div></div>
@@ -446,7 +476,8 @@ function GigsPage() {
                     {researchResult.leadUrl && <button type="button" onClick={() => updateGig(gig.id, {researchSourceUrl: researchResult.leadUrl, researchVerifiedAt: ""})} className="min-h-11 w-full rounded-lg border border-accent px-3 py-2 font-semibold text-accent">Save cited source for review</button>}
                   </div>}
                   {researchError && !researchId && researchResult?.id === gig.id && <p role="alert" className="mt-2 text-xs text-warn">{researchError}</p>}
-                </details></div>)}
+                </details></div>;
+                })}
                 {items.length === 0 ? <div className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-muted">No opportunities</div> : null}
               </div>
             </div>;

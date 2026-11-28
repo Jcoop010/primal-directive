@@ -8,7 +8,7 @@
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`790bf7d`, `dpl_Dhra2t5YhkDHdiJCsUuHFNnVM4Q7`). |
+| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`374e817`, `dpl_A44SiJD39n8Uyt6jam8F8qczYVkW`). |
 | **Production Database (Neon `neon-cerulean-candle`)** | **ACTIVE_HEALTHY (IPv4, No Auto-Pause)** | Replaced suspended Vercel Supabase stores (`supabase-carmine-lever`, `supabase-camel-flame`). `DATABASE_URL` auto-injected in Production & Preview. |
 | **Auth & Sign-In** | **PASS (Google + Email/Pass Live)** | `scripts/oauth-state-smoke.mjs` passed (`HTTP 200`, host-only `__Host-` state cookie). Microsoft OAuth ready once Entra creds are verified. |
 | **Band Discovery, Scoring & Conversion (`/signals` → `/gigs`)** | **LIVE & CLOSED-LOOP** | `POST /api/intake/agent-signal` (Bearer `AGENT_WEBHOOK_SECRET`) scores band/live-music signals (`0011`), surfaces them on `/signals`, and converts them idempotently into `status: "lead"` gigs (`0012`) linked to `/gigs?gig=<id>`. |
@@ -23,6 +23,11 @@
 ---
 
 ## Recent Agent Handoffs
+
+### 2026-11-28 09:47 EST — Antigravity
+- **Next-Level UI/UX & Interactions (`feat/next-level-ux-interactions`):** Refactored `GigDrawer` (`src/components/forms.tsx`) into a **4-tab command drawer** (`Overview` · `Economics` · `Advance` · `Pitch`) right beneath the sticky Net-Yield & Settlement header; added Linear-style keyboard triage (`J/K`, `C`, `A`, `E`, `/`) + shimmer skeletons on `/signals` (`src/routes/signals.tsx`) and `↑`/`↓`/`Enter` keyboard navigation inside `⌘K` (`src/components/app-shell.tsx`).
+- **Direct Manipulation & Road Ergonomics:** Added HTML5 drag-and-drop across Board columns + 1-click stage quick-advance pills with **Undo toast** on `/gigs` (`src/routes/gigs.tsx`), and 1-tap **Open in Maps ↗**, **Call**, and **Text** actions on `/day-sheet` (`src/routes/day-sheet.tsx`).
+- **Verification & Next Step:** Running all tests, `typecheck`, `lint`, and production build, then opening PR, merging on green CI, promoting to production, and verifying live.
 
 ### 2026-11-28 09:26 EST — Antigravity
 - **Tour Intelligence, Splits, Venue Memory & `.ics` Sync (`feat/tour-intelligence-splits-ics`):** Created pure `src/lib/tour-intelligence.ts` (`computeBandSettlementSplits`, `buildVenueMemory`, `estimateTourDriveLeg`, `buildTourIcsCalendar`) and unit suite `src/lib/tour-intelligence.test.ts`.
