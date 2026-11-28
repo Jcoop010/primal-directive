@@ -160,6 +160,9 @@ function GigForm({
   const [advanceCopied, setAdvanceCopied] = useState<"email" | "call" | null>(null);
   const [bandFundPercent, setBandFundPercent] = useState("20");
   const [receiptCopied, setReceiptCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "economics" | "advance" | "pitch">(
+    "overview",
+  );
 
   const allGigs = useMusician((s) => s.gigs);
   const people = useMusician((s) => s.people);
@@ -473,8 +476,38 @@ function GigForm({
             </div>
           </div>
         ) : null}
+        <div
+          role="tablist"
+          aria-label="Gig drawer sections"
+          className="mt-2.5 grid grid-cols-4 gap-1 rounded-lg border border-[#243652] bg-bg/80 p-1"
+        >
+          {(
+            [
+              { id: "overview", label: "Overview" },
+              { id: "economics", label: "Economics" },
+              { id: "advance", label: "Advance" },
+              { id: "pitch", label: "Pitch" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`min-h-8 rounded-md px-2 text-[11px] font-bold transition-colors ${
+                activeTab === tab.id
+                  ? "bg-[#E25822] text-white shadow-sm"
+                  : "text-muted hover:text-fg"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
+      <div className={activeTab === "overview" ? "space-y-4" : "hidden"}>
       <Field label="Opportunity">
         <Input
           value={name}
@@ -539,10 +572,15 @@ function GigForm({
           placeholder="Load-in, bill, follow-up…"
         />
       </Field>
+      </div>
       {/* Section 1: Show Economics & Gap Context */}
       <section
         aria-label="Show economics and routing gap context"
-        className="space-y-3 rounded-xl border border-line-strong bg-surface p-3.5"
+        className={
+          activeTab === "economics"
+            ? "space-y-3 rounded-xl border border-line-strong bg-surface p-3.5"
+            : "hidden"
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-fg">1. Show economics &amp; gap context</h3>
@@ -676,7 +714,11 @@ function GigForm({
       {/* Section 2: Booking Stage & Readiness */}
       <section
         aria-label="Booking stage and readiness"
-        className="space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+        className={
+          activeTab === "overview"
+            ? "space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+            : "hidden"
+        }
       >
         <h3 className="text-sm font-semibold text-fg">2. Booking stage &amp; readiness</h3>
         <Field label="Booking stage">
@@ -728,7 +770,11 @@ function GigForm({
       {/* Section 3: Outreach Draft */}
       <section
         aria-label="Outreach draft"
-        className="space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+        className={
+          activeTab === "pitch"
+            ? "space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+            : "hidden"
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-fg">3. Outreach draft</h3>
@@ -778,7 +824,11 @@ function GigForm({
       {/* Section 4: Post-Show Settlement (Forecast vs. Actuals) */}
       <section
         aria-label="Post-show settlement actuals"
-        className="space-y-3 rounded-xl border border-line-strong bg-surface p-3.5"
+        className={
+          activeTab === "economics"
+            ? "space-y-3 rounded-xl border border-line-strong bg-surface p-3.5"
+            : "hidden"
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-fg">
@@ -984,7 +1034,11 @@ function GigForm({
       {/* Section 5: Show Advance & Day-of-Show Logistics */}
       <section
         aria-label="Show advance and day-of-show logistics"
-        className="space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+        className={
+          activeTab === "advance"
+            ? "space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+            : "hidden"
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-fg">
@@ -1107,7 +1161,11 @@ function GigForm({
       </section>
       <section
         aria-label="Booking research and outreach"
-        className="space-y-3 rounded-lg border border-line p-3"
+        className={
+          activeTab === "pitch"
+            ? "space-y-3 rounded-lg border border-line p-3"
+            : "hidden"
+        }
       >
         <h3 className="text-sm font-semibold">Research → pitch → follow-up</h3>
         {initial?.venueCapacity && initial.capacitySourceUrl && (

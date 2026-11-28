@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Banknote,
   CalendarDays,
@@ -96,6 +96,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandSearchOpen, setCommandSearchOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
+  const [commandIdx, setCommandIdx] = useState(0);
+  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const profile = useMusician((s) => s.profile);
   const gigs = useMusician((s) => s.gigs);
@@ -145,6 +147,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )
         .slice(0, 4)
     : [];
+  const paletteEntries: Array<
+    | { kind: "page"; key: string; to: NavItem["to"] }
+    | { kind: "gig"; key: string; id: string }
+    | { kind: "person"; key: string; id: string }
+  > = [
+    ...commandMatches.map((item) => ({ kind: "page" as const, key: `page:${item.to}`, to: item.to })),
+    ...gigMatches.map((g) => ({ kind: "gig" as const, key: `gig:${g.id}`, id: g.id })),
+    ...peopleMatches.map((p) => ({ kind: "person" as const, key: `person:${p.id}`, id: p.id })),
+  ];
+  const safeCommandIdx =
+    paletteEntries.length === 0 ? -1 : Math.min(commandIdx, paletteEntries.length - 1);
+  const activePaletteKey = safeCommandIdx >= 0 ? paletteEntries[safeCommandIdx]?.key : null;
+
+  function runPaletteEntry(entry: (typeof paletteEntries)[number]) {
+    setCommandSearchOpen(false);
+    setCommandQuery("");
+    setCommandIdx(0);
+    setMobileMenuOpen(false);
+    if (entry.kind === "page") void navigate({ to: entry.to });
+    else if (entry.kind === "gig") openGig(entry.id);
+    else openPerson(entry.id);
+  }
   const pageTitle =
     NAV.find((n) => (n.to === "/" ? pathname === "/" : pathname.startsWith(n.to)))?.label ??
     "Command";
@@ -253,19 +277,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {commandSearchOpen && (
           <div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/75 px-4 pt-[min(15vh,120px)] backdrop-blur-sm" onMouseDown={(event) => {if (event.target === event.currentTarget) setCommandSearchOpen(false);}}>
             <section role="dialog" aria-modal="true" aria-label="Workspace command search" className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-2xl">
-              <div className="flex items-center gap-3 border-b border-line px-4 py-3"><Search className="size-5 text-accent"/><input autoFocus aria-label="Search pages, gigs, and contacts" placeholder="Jump to page, venue, gig, or contact…" value={commandQuery} onChange={(event) => setCommandQuery(event.target.value)} className="min-h-10 min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"/><button type="button" aria-label="Close workspace search" onClick={() => setCommandSearchOpen(false)} className="rounded-lg p-2 text-muted hover:bg-bg hover:text-fg"><X className="size-4"/></button></div>
+              <div className="flex items-center gap-3 border-b border-line px-4 py-3"><Search className="size-5 text-accent"/><input autoFocus aria-label="Search pages, gigs, and contacts" placeholder="Jump to page, venue, gig, or contact…" value={commandQuery} onChange={(event) => {setCommandQuery(event.target.value);setCommandIdx(0);}} onKeyDown={(event) => {if (event.key === "ArrowDown") {event.preventDefault();setCommandIdx((i) => Math.min(paletteEntries.length - 1, i + 1));} else if (event.key === "ArrowUp") {event.preventDefault();setCommandIdx((i) => Math.max(0, i - 1));} else if (event.key === "Enter" && safeCommandIdx >= 0 && paletteEntries[safeCommandIdx]) {event.preventDefault();runPaletteEntry(paletteEntries[safeCommandIdx]);}}} className="min-h-10 min-w-0 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-muted"/><button type="button" aria-label="Close workspace search" onClick={() => setCommandSearchOpen(false)} className="rounded-lg p-2 text-muted hover:bg-bg hover:text-fg"><X className="size-4"/></button></div>
               <nav aria-label="Workspace search results" className="max-h-[min(60vh,480px)] space-y-2 overflow-y-auto p-2">
                 {commandMatches.length > 0 && (
                   <div>
                     <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Pages</div>
-                    {commandMatches.map((item) => <Link key={item.to} to={item.to} onClick={() => {setCommandSearchOpen(false);setCommandQuery("");setMobileMenuOpen(false);}} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-fg transition-colors hover:bg-accent/10 hover:text-accent"><item.icon className="size-4 text-accent"/>{item.label}</Link>)}
+                    {commandMatches.map((item) => <Link key={item.to} to={item.to} onClick={() => {setCommandSearchOpen(false);setCommandQuery("");setCommandIdx(0);setMobileMenuOpen(false);}} className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-fg transition-colors hover:bg-accent/10 hover:text-accent", activePaletteKey === `page:${item.to}` && "bg-accent/15 text-accent")}><item.icon className="size-4 text-accent"/>{item.label}</Link>)}
                   </div>
                 )}
                 {gigMatches.length > 0 && (
                   <div>
                     <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Gigs &amp; leads</div>
                     {gigMatches.map((g) => (
-                      <button key={g.id} type="button" onClick={() => {setCommandSearchOpen(false);setCommandQuery("");openGig(g.id);}} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-sm font-semibold text-fg transition-colors hover:bg-accent/10 hover:text-accent">
+                      <button key={g.id} type="button" onClick={() => {setCommandSearchOpen(false);setCommandQuery("");setCommandIdx(0);openGig(g.id);}} className={cn("flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-sm font-semibold text-fg transition-colors hover:bg-accent/10 hover:text-accent", activePaletteKey === `gig:${g.id}` && "bg-accent/15 text-accent")}>
                         <span className="flex min-w-0 items-center gap-2.5"><Music2 className="size-4 shrink-0 text-accent"/><span className="truncate">{g.venue || g.name}</span></span>
                         <span className="shrink-0 text-[11px] font-normal text-muted">{g.city || g.status}</span>
                       </button>
@@ -276,7 +300,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div>
                     <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Contacts</div>
                     {peopleMatches.map((p) => (
-                      <button key={p.id} type="button" onClick={() => {setCommandSearchOpen(false);setCommandQuery("");openPerson(p.id);}} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-sm font-semibold text-fg transition-colors hover:bg-accent/10 hover:text-accent">
+                      <button key={p.id} type="button" onClick={() => {setCommandSearchOpen(false);setCommandQuery("");setCommandIdx(0);openPerson(p.id);}} className={cn("flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-sm font-semibold text-fg transition-colors hover:bg-accent/10 hover:text-accent", activePaletteKey === `person:${p.id}` && "bg-accent/15 text-accent")}>
                         <span className="flex min-w-0 items-center gap-2.5"><Users className="size-4 shrink-0 text-accent"/><span className="truncate">{p.name}</span></span>
                         <span className="shrink-0 text-[11px] font-normal text-muted">{p.city || p.role}</span>
                       </button>

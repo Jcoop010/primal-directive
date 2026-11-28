@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Archive,
@@ -85,6 +85,8 @@ function SignalsInboxPage() {
   const [signals, setSignals] = useState<AgentSignalRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<BusyAction | null>(null);
+  const [focusedIdx, setFocusedIdx] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [filterState, setFilterState] = useState<SignalsFilterState<AgentSignalStatus>>(() =>
     createDefaultSignalsFilterState<AgentSignalStatus>(),
   );
@@ -190,6 +192,53 @@ function SignalsInboxPage() {
       }),
     [enrichedSignals, statusFilter, priorityFilter, sortMode, searchQuery],
   );
+
+  const safeFocusedIdx = visible.length === 0 ? -1 : Math.min(focusedIdx, visible.length - 1);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const key = event.key.toLowerCase();
+      if (key === "/") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (visible.length === 0) return;
+
+      if (key === "j" || event.key === "ArrowDown") {
+        event.preventDefault();
+        setFocusedIdx((idx) => Math.min(visible.length - 1, idx + 1));
+      } else if (key === "k" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setFocusedIdx((idx) => Math.max(0, idx - 1));
+      } else if (safeFocusedIdx >= 0 && !busyAction) {
+        const current = visible[safeFocusedIdx];
+        if (!current) return;
+        if (key === "c" && !current.convertedGigId) {
+          event.preventDefault();
+          void convertToLead(current.id, {
+            gapFitScore: current.computedGapScore,
+            gapReason: current.computedGapReason,
+          });
+        } else if (key === "a" && current.status !== "approved" && !current.convertedGigId) {
+          event.preventDefault();
+          void setStatus(current.id, "approved", "approve");
+        } else if (key === "e" && current.status !== "archived") {
+          event.preventDefault();
+          void setStatus(current.id, "archived", "archive");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   async function setStatus(
     id: string,
@@ -325,10 +374,11 @@ function SignalsInboxPage() {
             <Search className="size-3.5 shrink-0 text-muted" />
             <span className="sr-only">Search signals</span>
             <input
+              ref={searchInputRef}
               type="search"
               value={searchQuery}
               onChange={(e) => setFilterState((prev) => ({ ...prev, searchQuery: e.target.value }))}
-              placeholder="Search venue, city, corridor, or genre…"
+              placeholder="Search venue, city, corridor, or genre… (press /)"
               className="w-full min-w-0 bg-transparent text-xs text-fg outline-none placeholder:text-muted"
             />
           </label>
@@ -477,9 +527,27 @@ function SignalsInboxPage() {
       </section>
 
       {loading && signals.length === 0 ? (
-        <Card>
-          <p className="py-8 text-center text-sm text-muted">Loading signals…</p>
-        </Card>
+        <div aria-label="Loading signals" className="space-y-3">
+          {[0, 1, 2].map((skeleton) => (
+            <div
+              key={skeleton}
+              className="animate-pulse rounded-2xl border border-line bg-surface p-5"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2 flex-1">
+                  <div className="h-4 w-2/3 rounded bg-surface-2" />
+                  <div className="h-3 w-1/3 rounded bg-surface-2" />
+                </div>
+                <div className="h-6 w-20 rounded-full bg-surface-2" />
+              </div>
+              <div className="mt-4 flex gap-2">
+                <div className="h-5 w-16 rounded-full bg-surface-2" />
+                <div className="h-5 w-24 rounded-full bg-surface-2" />
+                <div className="h-5 w-20 rounded-full bg-surface-2" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : visible.length === 0 ? (
         <Card>
           <div className="py-9 text-center">
@@ -506,7 +574,26 @@ function SignalsInboxPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {visible.map((signal) => {
+          <div className="hidden items-center justify-between px-1 text-[11px] text-muted md:flex">
+            <span>
+              Showing <strong className="tabular text-fg">{visible.length}</strong> signal
+              {visible.length === 1 ? "" : "s"}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px]">J/K</kbd>{" "}
+              move
+              <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px]">C</kbd>{" "}
+              convert
+              <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px]">A</kbd>{" "}
+              approve
+              <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px]">E</kbd>{" "}
+              archive
+              <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 text-[10px]">/</kbd>{" "}
+              search
+            </span>
+          </div>
+          {visible.map((signal, index) => {
+            const isFocused = index === safeFocusedIdx;
             const isBusy = busyAction?.id === signal.id;
             const busyKind = isBusy ? busyAction?.kind : null;
             const isArchivedOrRejected =
@@ -518,8 +605,10 @@ function SignalsInboxPage() {
             return (
               <article
                 key={signal.id}
+                onMouseEnter={() => setFocusedIdx(index)}
                 className={cn(
-                  "min-w-0 rounded-2xl border p-4 shadow-card transition-colors sm:p-5",
+                  "min-w-0 rounded-2xl border p-4 shadow-card transition-all sm:p-5",
+                  isFocused && "ring-2 ring-[#E25822]/70",
                   isConverted
                     ? "border-live/35 border-l-4 border-l-live bg-surface"
                     : isArchivedOrRejected

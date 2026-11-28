@@ -8,6 +8,9 @@ import {
   FileText,
   Mail,
   MapPin,
+  MessageSquare,
+  Navigation,
+  Phone,
   Printer,
   ShieldCheck,
   Wifi,
@@ -127,6 +130,12 @@ function RoadDaySheetPage() {
 
   const advanceEmail = buildVenueAdvanceEmail(gig, profile.artistName);
   const callSheetText = buildBandCallSheetText(gig);
+  const mapsQuery = [gig.venueAddress?.trim() || gig.venue?.trim() || gig.name, gig.city?.trim()]
+    .filter(Boolean)
+    .join(", ");
+  const contactText = gig.productionContact?.trim() || gig.outreachContact?.trim() || "";
+  const phoneMatch = /(\+?1?[\s.-]?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4})/.exec(contactText);
+  const cleanPhone = phoneMatch ? phoneMatch[1].replace(/[^\d+]/g, "") : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 print:max-w-none print:space-y-3 print:text-black">
@@ -264,6 +273,16 @@ function RoadDaySheetPage() {
             <p className="mt-1 text-sm font-semibold text-fg print:text-black">
               {gig.venueAddress?.trim() || "Add street address in GigDrawer Section 5"}
             </p>
+            {mapsQuery ? (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E25822]/50 bg-[#E25822]/12 px-3 text-xs font-bold text-[#ffb088] hover:bg-[#E25822]/20 print:hidden"
+              >
+                <Navigation className="size-3.5" /> Open in Maps ↗
+              </a>
+            ) : null}
             <div className="mt-3 text-[10px] font-bold uppercase tracking-wider text-muted print:text-neutral-600">
               Parking &amp; load-in notes
             </div>
@@ -277,8 +296,24 @@ function RoadDaySheetPage() {
               Production &amp; settlement contact
             </div>
             <p className="mt-1 text-sm font-semibold text-fg print:text-black">
-              {gig.productionContact?.trim() || gig.outreachContact?.trim() || "TBD — confirm on advance"}
+              {contactText || "TBD — confirm on advance"}
             </p>
+            {cleanPhone ? (
+              <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+                <a
+                  href={`tel:${cleanPhone}`}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-live/50 bg-live/12 px-3 text-xs font-bold text-live hover:bg-live/20"
+                >
+                  <Phone className="size-3.5" /> Call
+                </a>
+                <a
+                  href={`sms:${cleanPhone}`}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+                >
+                  <MessageSquare className="size-3.5" /> Text
+                </a>
+              </div>
+            ) : null}
             <div className="mt-3 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted print:text-neutral-600">
               <Wifi className="size-3" /> Backline &amp; Wi-Fi
             </div>
