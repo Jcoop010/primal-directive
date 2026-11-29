@@ -17,12 +17,18 @@
 
 ## Active Branch / PRs
 
+- **Active:** `feat/stripe-live-billing` — Phase 1 live Stripe billing (`0018_stripe_billing.sql`, `src/lib/stripe.server.ts`, `/api/webhooks/stripe`, Starter/Touring Pro pricing UI).
 - **Merged:** PR #274 (`0009` + `0010`), PR #275 (`0011_agent_signals_scoring.sql`), PR #277 (`0012_agent_signals_conversion.sql`), PR #276 (Band & live-music scout pivot + scheduled workflow).
 - **Stale Open PR:** `#264` (`feat/microsoft-signin-20261022`) — superseded by merged PR `#265`; safe to close.
 
 ---
 
 ## Recent Agent Handoffs
+
+### 2026-11-29 19:55 UTC — Cursor
+- **Phase 1 live Stripe billing (`feat/stripe-live-billing`):** Added `migrations/0018_stripe_billing.sql` (`public.user_subscriptions` + deny-by-default RLS), `src/lib/stripe.server.ts` / `src/lib/stripe.ts` (Checkout + Portal + status server fns, webhook processor), and `POST /api/webhooks/stripe`.
+- **UI + tests:** `/pricing` Starter ($19) / Touring Pro ($49) with Monthly/Annual toggle; `/account` plan badge + Manage Billing; PGlite coverage for RLS, isolation, upgrade/downgrade/cancel, and invalid signatures.
+- **Next step:** Merge PR after green CI, set Stripe price/webhook env vars on Vercel, point Stripe webhook to `/api/webhooks/stripe`, then smoke Checkout in test mode before enabling live keys.
 
 ### 2026-11-28 17:55 EST — Antigravity
 - **Immersive Flight-Deck Map, MPC Merch POS & Show Day HUD (`feat/immersive-flightdeck-pos-hud`):** Built `src/components/tour-route-map.tsx` (interactive glowing US Touring Route Map with color-coded drive arcs, corridor lead beacons, live HUD telemetry, and Recharts Stop-by-Stop Net Yield Horizon chart) wired into `/tour`.
