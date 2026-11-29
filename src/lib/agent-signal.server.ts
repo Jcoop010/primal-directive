@@ -56,6 +56,7 @@ export const agentSignalSchema = z.object({
   targetWindow: z.string().trim().max(120).optional(),
   dealType: z.enum(SIGNAL_DEAL_TYPES).optional(),
   outreachDraft: z.string().trim().max(6000).optional(),
+  userId: z.string().trim().min(1).max(128).optional(),
   payload: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -101,6 +102,7 @@ export async function handleAgentSignalRequest(
   request: Request,
   options?: {
     secret?: string;
+    defaultUserId?: string;
     sqlProvider?: () => Promise<Sql>;
   },
 ): Promise<Response> {
@@ -200,6 +202,9 @@ export async function handleAgentSignalRequest(
         }));
 
   const dedupeFingerprint = buildDedupeFingerprint(data);
+  const ownerUserId =
+    (data.userId ?? (options?.defaultUserId ?? process.env.AGENT_SIGNAL_OWNER_USER_ID ?? "").trim()) ||
+    null;
   const id = randomUUID();
 
   try {
@@ -215,14 +220,15 @@ export async function handleAgentSignalRequest(
       received_at: string;
     }>(
       `insert into public.agent_signals (
-         id, source_agent, signal_type, title, summary, source_url, payload,
+         id, user_id, source_agent, signal_type, title, summary, source_url, payload,
          idempotency_key, fit_score, priority_tier, urgency, recommended_action, dedupe_fingerprint,
          corridor, bill_role, target_window, deal_type, outreach_draft
-       ) values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+       ) values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
        on conflict (idempotency_key) do nothing
        returning id, status, fit_score, priority_tier, urgency, received_at`,
       [
         id,
+        ownerUserId,
         data.sourceAgent,
         data.signalType,
         data.title,

@@ -184,9 +184,9 @@ export async function convertSignalToLeadInDb(
     const existingRows = await tx.query<ConvertibleSignalRow>(
       `select ${SIGNAL_SELECT_COLUMNS}
        from public.agent_signals
-       where id = $1
+       where id = $1 and user_id = $2
        for update`,
-      [input.signalId],
+      [input.signalId, input.userId],
     );
     const signal = existingRows[0];
     if (!signal) {
@@ -249,7 +249,7 @@ export async function convertSignalToLeadInDb(
            outreach_draft = coalesce(outreach_draft, $4),
            anchor_gap_note = coalesce($5, anchor_gap_note),
            gap_fit_score = coalesce($6, gap_fit_score)
-       where id = $1
+       where id = $1 and user_id = $3
        returning ${SIGNAL_SELECT_COLUMNS}`,
       [
         input.signalId,
