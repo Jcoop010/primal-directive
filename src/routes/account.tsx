@@ -1,20 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { billingStatus, openBillingPortal } from "@/lib/billing";
+import { createPortalSession, getSubscriptionStatus } from "@/lib/stripe";
 import { MailboxSettings } from "@/components/mailbox-settings";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-
 import { Button } from "@/components/ui/button";
+
 export const Route = createFileRoute("/account")({ component: Account });
+
+function planLabel(tier: string) {
+  if (tier === "touring_pro") return "Touring Pro";
+  if (tier === "starter") return "Starter";
+  return "Free";
+}
+
 function Account() {
   const user = useCurrentUser();
-  const [billing, setBilling] = useState<Awaited<ReturnType<typeof billingStatus>>>();
+  const [billing, setBilling] = useState<Awaited<ReturnType<typeof getSubscriptionStatus>>>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
-    billingStatus()
+    getSubscriptionStatus()
       .then((b) => {
         if (active) setBilling(b);
       })
@@ -25,11 +32,17 @@ function Account() {
       active = false;
     };
   }, []);
+
+  const isActiveSubscriber =
+    Boolean(billing) &&
+    billing!.tier !== "free" &&
+    ["active", "trialing", "past_due"].includes(billing!.status);
+
   async function portal() {
     setBusy(true);
     setError("");
     try {
-      const result = await openBillingPortal();
+      const result = await createPortalSession();
       window.location.assign(result.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Billing unavailable");
@@ -37,6 +50,7 @@ function Account() {
       setBusy(false);
     }
   }
+
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-line bg-surface p-6">
@@ -56,17 +70,23 @@ function Account() {
       )}
       <div className="grid gap-6">
         <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
-          <h2 className="text-lg font-bold">Subscription</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-lg font-bold">Subscription</h2>
+            <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
+              {billing ? planLabel(billing.tier) : "…"}
+            </span>
+          </div>
           <p className="text-sm text-muted">
-            {billing ? `Current access: ${billing.plan.toUpperCase()}` : "Loading subscription…"}
+            {billing
+              ? `Status: ${billing.status}${
+                  billing.interval ? ` · billed ${billing.interval}ly` : ""
+                }${
+                  billing.currentPeriodEnd
+                    ? ` · through ${new Date(billing.currentPeriodEnd).toLocaleDateString()}`
+                    : ""
+                }`
+              : "Loading subscription…"}
           </p>
-          {billing?.subscriptions.map((s, i) => (
-            <p key={i} className="text-sm">
-              {s.plan} · {s.status}
-              {s.cancel_at_period_end ? " · cancels at period end" : ""}
-              {s.period_end ? ` · through ${new Date(s.period_end).toLocaleDateString()}` : ""}
-            </p>
-          ))}
           <div className="flex flex-wrap gap-3">
             <Link
               to="/pricing"
@@ -74,13 +94,13 @@ function Account() {
             >
               Compare plans
             </Link>
-            <Button disabled={busy || !billing?.hasCustomer} onClick={portal}>
-              Manage billing
+            <Button disabled={busy || !isActiveSubscriber} onClick={portal}>
+              Manage Billing
             </Button>
           </div>
           <p className="text-xs text-muted">
-            Stripe manages payment methods, plan changes and cancellation. Payment confirmation
-            comes from verified webhooks.
+            Stripe hosts Checkout and the Customer Portal. Payment methods and invoices stay in
+            Stripe — this app only mirrors your plan entitlement.
           </p>
         </section>
       </div>
