@@ -179,7 +179,9 @@ try {
   await page.getByText("No pending approvals.",{exact:true}).waitFor();
   assert.equal(await page.getByRole("button", {name:"Send from Primal Directive",exact:true}).count(),0);
   await ready("/account");
-  await page.getByText("Current access: FREE", {exact:true}).waitFor();
+  await page.getByRole("heading", {name:"Subscription",exact:true}).waitFor();
+  await page.getByText("Free", {exact:true}).waitFor();
+  await page.getByText("Status: inactive", {exact:true}).waitFor();
   await page.getByRole("region", {name:"Email integrations"}).waitFor();
   await page.getByText("No synchronized messages yet. Check a connected inbox to get started.", {exact:true}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Connect / reconnect Outlook",exact:true}).isEnabled(),false);
