@@ -215,26 +215,28 @@ function mapSignalRow(row: RawSignalRow): AgentSignalRow {
 
 export const listAgentSignals = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .handler(async (): Promise<{ signals: AgentSignalRow[] }> => {
+  .handler(async ({ context }): Promise<{ signals: AgentSignalRow[] }> => {
     const sql = await getSql();
     const rows = await sql.query<RawSignalRow>(
       `select ${SIGNAL_SELECT_COLUMNS}
        from public.agent_signals
+       where user_id = $1
        order by fit_score desc, received_at desc
        limit 100`,
+      [context.userId],
     );
     return { signals: rows.map(mapSignalRow) };
   });
 
 export const updateAgentSignalStatus = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .inputValidator((raw: unknown) => statusUpdateSchema.parse(raw))
+  .validator((raw: unknown) => statusUpdateSchema.parse(raw))
   .handler(async ({ data, context }): Promise<{ signal: AgentSignalRow }> => {
     const sql = await getSql();
     const rows = await sql.query<RawSignalRow>(
       `update public.agent_signals
        set status = $2, reviewed_by = $3, reviewed_at = now()
-       where id = $1
+       where id = $1 and user_id = $3
        returning ${SIGNAL_SELECT_COLUMNS}`,
       [data.id, data.status, context.userId],
     );
@@ -246,7 +248,7 @@ export const updateAgentSignalStatus = createServerFn({ method: "POST" })
 
 export const convertAgentSignalToLead = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .inputValidator((raw: unknown) => convertSignalSchema.parse(raw))
+  .validator((raw: unknown) => convertSignalSchema.parse(raw))
   .handler(
     async ({
       data,

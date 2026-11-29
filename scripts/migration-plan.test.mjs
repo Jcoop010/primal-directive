@@ -69,6 +69,7 @@ test("the enabled app exposes auth, app-state, security, and automation migratio
     { name: "0014_routing_gap_and_yield.sql", path: "0014_routing_gap_and_yield.sql" },
     { name: "0015_post_show_settlement_and_runs.sql", path: "0015_post_show_settlement_and_runs.sql" },
     { name: "0016_show_advance_day_sheet.sql", path: "0016_show_advance_day_sheet.sql" },
+    { name: "0017_security_rls_and_signal_tenancy.sql", path: "0017_security_rls_and_signal_tenancy.sql" },
   ]);
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
 });

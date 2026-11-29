@@ -33,6 +33,7 @@ async function createTestSql(): Promise<Sql> {
   for (const file of [
     "0001_auth.sql",
     "0002_app_state.sql",
+    "0004_automation_runs.sql",
     "0009_agent_signals.sql",
     "0010_agent_signals_approved_status.sql",
     "0011_agent_signals_scoring.sql",
@@ -41,6 +42,7 @@ async function createTestSql(): Promise<Sql> {
     "0014_routing_gap_and_yield.sql",
     "0015_post_show_settlement_and_runs.sql",
     "0016_show_advance_day_sheet.sql",
+    "0017_security_rls_and_signal_tenancy.sql",
   ]) {
     await pg.exec(readFileSync(join(process.cwd(), "migrations", file), "utf8"));
   }
@@ -275,6 +277,7 @@ test("convertSignalToLeadInDb creates one status='lead' gig in app_state and is 
       targetWindow: "Q1 2027 Weekends",
       dealType: "door_split",
       idempotencyKey: "band-convert-test-1",
+      userId: "artist-1",
       payload: { venue: "The Local", city: "Nashville, TN", guarantee: 650 },
     }),
   });
@@ -733,4 +736,56 @@ test("migration 0016 persists show advance schedule and logistics columns on pub
   assert.equal(updated[0]?.production_contact, "Sam PM (317-555-0199)");
   assert.equal(updated[0]?.backline_wifi_notes, "House Ampeg cab + Wi-Fi at FOH");
   assert.equal(updated[0]?.guest_list_hospitality, "8 guest spots, green room upstairs");
+});
+
+test("migration 0017 enables RLS on automation_runs and enforces per-user tenant isolation on agent_signals", async () => {
+  const sql = await createTestSql();
+
+  const rlsRows = await sql.query<{ rowsecurity: boolean }>(
+    `select rowsecurity from pg_tables where schemaname = 'public' and tablename = 'automation_runs'`,
+  );
+  assert.equal(rlsRows[0]?.rowsecurity, true);
+
+  await sql.query(
+    `insert into "user" ("id", "name", "email", "emailVerified") values
+      ('artist-1', 'Band One', 'one@example.com', true),
+      ('artist-2', 'Band Two', 'two@example.com', true)`,
+  );
+
+  const req = new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer test-secret" },
+    body: JSON.stringify({
+      sourceAgent: "lead-scout-bot",
+      signalType: "venue_lead",
+      title: "The Basement — Nashville support slot",
+      sourceUrl: "https://thebasementnashville.com",
+      idempotencyKey: "tenant-isolation-test-1",
+      userId: "artist-1",
+      payload: { venue: "The Basement", city: "Nashville, TN", guarantee: 400 },
+    }),
+  });
+  const created = await handleAgentSignalRequest(req, {
+    secret: "test-secret",
+    sqlProvider: async () => sql,
+  });
+  assert.equal(created.status, 201);
+  const { id: signalId } = (await created.json()) as { id: string };
+
+  // Cross-tenant user must not see or convert artist-1's signal
+  const visibleToArtist2 = await sql.query<{ id: string }>(
+    `select id from public.agent_signals where user_id = $1`,
+    ["artist-2"],
+  );
+  assert.equal(visibleToArtist2.length, 0);
+
+  await assert.rejects(
+    () => convertSignalToLeadInDb(sql, { signalId, userId: "artist-2" }),
+    /Signal not found/,
+  );
+
+  // Owning user converts cleanly
+  const owned = await convertSignalToLeadInDb(sql, { signalId, userId: "artist-1" });
+  assert.equal(owned.alreadyConverted, false);
+  assert.equal(owned.row.status, "imported");
 });

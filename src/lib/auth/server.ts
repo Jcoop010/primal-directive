@@ -168,9 +168,9 @@ export const auth = betterAuth({
           google: {
             clientId: env("GOOGLE_CLIENT_ID")!,
             clientSecret: env("GOOGLE_CLIENT_SECRET")!,
-            // Mail permissions are requested only by explicit account-page actions.
-            // Google preserves previous grants with include_granted_scopes internally.
-            prompt: "consent" as const,
+            // Mail permissions are requested only by explicit account-page actions
+            // (which request consent explicitly). Omit prompt="consent" on base
+            // sign-in so returning users aren't forced through consent every login.
             accessType: "offline" as const,
           },
         }
@@ -184,6 +184,7 @@ export const auth = betterAuth({
       trustedProviders: [
         ...GROK_PROVIDERS.map((p) => p.providerId),
         GATE_PROVIDER_ID,
+        "google",
         ...MICROSOFT_LINKING_POLICY.trustedProviders,
       ],
       requireLocalEmailVerified: false,

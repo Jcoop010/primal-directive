@@ -4,7 +4,7 @@
 
 - **Repository:** `Jcoop010/primal-directive`
 - **Production Vercel App:** `https://primal-directive-loose-ends-co.vercel.app`
-- **Primary Database:** PostgreSQL (Supabase-hosted in production; embedded PGlite fallback in local dev/CI when `DATABASE_URL` is unset)
+- **Primary Database:** PostgreSQL (Neon Postgres `neon-cerulean-candle` in production; embedded PGlite fallback in local dev/CI when `DATABASE_URL` is unset)
 
 ---
 
@@ -36,7 +36,7 @@
 
 ---
 
-## 3. Supabase / PostgreSQL Schema & RLS Rules
+## 3. PostgreSQL Schema & RLS Rules
 
 1. **Migrations are the single source of truth.** Never execute DDL inside request handlers. Add new schema changes strictly as additive, ordered `migrations/000N_<name>.sql` files.
 2. **No destructive migrations without explicit owner approval.** Never run `DROP TABLE`, `TRUNCATE`, or destructive column drops autonomously.

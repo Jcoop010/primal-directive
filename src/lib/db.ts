@@ -3,9 +3,8 @@ import { pendingMigrations } from "../../scripts/migration-plan.mjs";
 /** Which database backend is active. */
 export type DbSource = "postgres" | "pglite";
 
-// Vercel's existing Supabase integration exposes connection strings with
-// lowercase "database_" prefixes. Prefer conventional names, then accept those
-// integration variables so production auth/data use persistent Postgres rather
+// Neon Postgres exposes DATABASE_URL / POSTGRES_URL; keep legacy fallback
+// variable names so production auth/data always use persistent Postgres rather
 // than falling back to per-instance embedded PGlite.
 const rawDatabaseUrl =
   typeof process !== "undefined"
