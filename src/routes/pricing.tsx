@@ -131,6 +131,12 @@ function Pricing() {
           deadhead-adjusted avails intelligence for working tour managers, independent venues, and
           boutique rosters. One caught deduction or filled routing gap pays for the entire tour.
         </p>
+        <Link
+          to="/check"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
+        >
+          Not ready to buy? Run the free settlement leak check →
+        </Link>
       </div>
       {error && (
         <p role="alert" className="rounded-xl border border-line p-4 text-sm">

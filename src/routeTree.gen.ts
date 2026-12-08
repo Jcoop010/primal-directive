@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as BoardRouteImport } from './routes/board'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as CheckRouteImport } from './routes/check'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DaySheetRouteImport } from './routes/day-sheet'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -50,6 +52,16 @@ const BoardRoute = BoardRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckRoute = CheckRouteImport.update({
+  id: '/check',
+  path: '/check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -148,6 +160,8 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/board': typeof BoardRoute
   '/calendar': typeof CalendarRoute
+  '/check': typeof CheckRoute
+  '/compare': typeof CompareRoute
   '/dashboard': typeof DashboardRoute
   '/day-sheet': typeof DaySheetRoute
   '/demo': typeof DemoRoute
@@ -172,6 +186,8 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/board': typeof BoardRoute
   '/calendar': typeof CalendarRoute
+  '/check': typeof CheckRoute
+  '/compare': typeof CompareRoute
   '/dashboard': typeof DashboardRoute
   '/day-sheet': typeof DaySheetRoute
   '/demo': typeof DemoRoute
@@ -197,6 +213,8 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/board': typeof BoardRoute
   '/calendar': typeof CalendarRoute
+  '/check': typeof CheckRoute
+  '/compare': typeof CompareRoute
   '/dashboard': typeof DashboardRoute
   '/day-sheet': typeof DaySheetRoute
   '/demo': typeof DemoRoute
@@ -223,6 +241,8 @@ export interface FileRouteTypes {
     | '/account'
     | '/board'
     | '/calendar'
+    | '/check'
+    | '/compare'
     | '/dashboard'
     | '/day-sheet'
     | '/demo'
@@ -247,6 +267,8 @@ export interface FileRouteTypes {
     | '/account'
     | '/board'
     | '/calendar'
+    | '/check'
+    | '/compare'
     | '/dashboard'
     | '/day-sheet'
     | '/demo'
@@ -271,6 +293,8 @@ export interface FileRouteTypes {
     | '/account'
     | '/board'
     | '/calendar'
+    | '/check'
+    | '/compare'
     | '/dashboard'
     | '/day-sheet'
     | '/demo'
@@ -296,6 +320,8 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   BoardRoute: typeof BoardRoute
   CalendarRoute: typeof CalendarRoute
+  CheckRoute: typeof CheckRoute
+  CompareRoute: typeof CompareRoute
   DashboardRoute: typeof DashboardRoute
   DaySheetRoute: typeof DaySheetRoute
   DemoRoute: typeof DemoRoute
@@ -344,6 +370,20 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/check': {
+      id: '/check'
+      path: '/check'
+      fullPath: '/check'
+      preLoaderRoute: typeof CheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -480,6 +520,8 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   BoardRoute: BoardRoute,
   CalendarRoute: CalendarRoute,
+  CheckRoute: CheckRoute,
+  CompareRoute: CompareRoute,
   DashboardRoute: DashboardRoute,
   DaySheetRoute: DaySheetRoute,
   DemoRoute: DemoRoute,

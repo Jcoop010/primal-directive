@@ -57,6 +57,14 @@ async function state() {
 }
 
 try {
+  // Public funnel pages must render fully without authentication.
+  for (const route of ["/check", "/compare"]) {
+    await ready(route);
+    assert.ok(
+      (await page.locator("main").innerText()).trim().length > 40,
+      "Empty public route: " + route,
+    );
+  }
   await auth("sign-up/email", { name: "River Fold A (fictional QA)", email: emailA, password });
   await ready("/");
   await page.locator("aside button").first().click();

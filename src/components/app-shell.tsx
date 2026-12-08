@@ -90,7 +90,7 @@ function SignInScreen() {
         <p className="mt-5 text-center text-[11px] text-muted">
           Your workspace is private to your account.
         </p>
-        <div className="mt-4 flex justify-center gap-5 text-xs text-accent"><Link to="/pricing">Plans</Link><Link to="/help">Help</Link><Link to="/legal">Privacy</Link></div>
+        <div className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-accent"><Link to="/check">Free settlement check</Link><Link to="/pricing">Plans</Link><Link to="/compare">Compare</Link><Link to="/help">Help</Link><Link to="/legal">Privacy</Link></div>
       </div>
     </div>
   );
@@ -184,7 +184,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     else setComposer({ commandOpen: true });
   }
 
-  if (["/demo", "/pricing", "/help", "/legal"].includes(pathname)) return <>{children}</>;
+  if (["/demo", "/pricing", "/help", "/legal", "/check", "/compare"].includes(pathname)) return <>{children}</>;
 
   return (
     <SignInGate fallback={<SignInScreen />}>
