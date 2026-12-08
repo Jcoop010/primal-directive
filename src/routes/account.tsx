@@ -135,8 +135,8 @@ function Account() {
             </Button>
           </div>
           {billing?.enabled === false && (
-            <p className="rounded-xl border border-[#EA580C]/35 bg-[#EA580C]/10 p-3 text-xs text-soft">
-              <span className="font-bold text-[#EA580C]">Friends beta:</span> billing is off, so
+            <p className="rounded-xl border border-[#FF5A1F]/35 bg-[#FF5A1F]/10 p-3 text-xs text-soft">
+              <span className="font-bold text-[#FF5A1F]">Friends beta:</span> billing is off, so
               the Vault is not needed yet and nothing here will charge you. Full workspace access
               stays open.
             </p>

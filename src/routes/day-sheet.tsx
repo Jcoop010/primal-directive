@@ -97,7 +97,7 @@ function RoadDaySheetPage() {
                   key={item.id}
                   to="/day-sheet"
                   search={{ gig: item.id }}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg/70 px-4 py-3 text-left transition-colors hover:border-[#E25822]"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg/70 px-4 py-3 text-left transition-colors hover:border-[#FF5A1F]"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-bold text-fg">
@@ -151,18 +151,18 @@ function RoadDaySheetPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 print:max-w-none print:space-y-3 print:text-black">
       {/* Action Bar (hidden when printing) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#243652] bg-[#0A1628]/90 p-3 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/gigs"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
           >
             <ArrowLeft className="size-3.5" /> Back to Gigs
           </Link>
           <button
             type="button"
             onClick={() => openGig(gig.id)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
           >
             <FileText className="size-3.5" /> Edit in GigDrawer
           </button>
@@ -176,7 +176,7 @@ function RoadDaySheetPage() {
               "inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
               copiedKind === "call"
                 ? "border-live/60 bg-live/15 text-live"
-                : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]",
+                : "border-line-strong bg-surface-2 text-fg hover:border-[#FF5A1F]",
             )}
           >
             {copiedKind === "call" ? <Check className="size-3.5" /> : <ClipboardCopy className="size-3.5" />}
@@ -189,7 +189,7 @@ function RoadDaySheetPage() {
               "inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors",
               copiedKind === "advance"
                 ? "border-live/60 bg-live/15 text-live"
-                : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]",
+                : "border-line-strong bg-surface-2 text-fg hover:border-[#FF5A1F]",
             )}
           >
             {copiedKind === "advance" ? <Check className="size-3.5" /> : <Mail className="size-3.5" />}
@@ -211,7 +211,7 @@ function RoadDaySheetPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
           >
             <Printer className="size-3.5" /> Print / Save PDF
           </button>
@@ -226,7 +226,7 @@ function RoadDaySheetPage() {
             "rounded-2xl border p-4 print:hidden",
             redMode
               ? "border-red-900/80 bg-[#140404] text-red-300"
-              : "border-[#E25822]/45 bg-[#0A1628]/95 text-fg",
+              : "border-[#FF5A1F]/45 bg-[#0A0C10]/95 text-fg",
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -234,7 +234,7 @@ function RoadDaySheetPage() {
               <span
                 className={cn(
                   "size-2 animate-pulse rounded-full",
-                  redMode ? "bg-red-500" : "bg-[#E25822]",
+                  redMode ? "bg-red-500" : "bg-[#FF5A1F]",
                 )}
               />
               <span className="text-[11px] font-bold uppercase tracking-[0.18em]">
@@ -249,7 +249,7 @@ function RoadDaySheetPage() {
             <div
               className={cn(
                 "h-full rounded-full transition-[width]",
-                redMode ? "bg-red-500" : "bg-[#E25822]",
+                redMode ? "bg-red-500" : "bg-[#FF5A1F]",
               )}
               style={{ width: `${Math.max(6, hud.progressPercent)}%` }}
             />
@@ -263,7 +263,7 @@ function RoadDaySheetPage() {
           "space-y-4 rounded-2xl border p-5 shadow-card sm:p-6 print:rounded-none print:border-neutral-300 print:bg-white print:p-4 print:text-black print:shadow-none",
           redMode
             ? "border-red-900/80 bg-[#140404] text-red-200 [&_*]:!border-red-950/80"
-            : "border-[#243652] bg-[#0A1628]/95",
+            : "border-[#1B365D] bg-[#0A0C10]/95",
         )}
       >
         {/* Header */}
@@ -271,10 +271,10 @@ function RoadDaySheetPage() {
           <div className="flex min-w-0 items-start gap-3">
             <BrandLogo
               variant="mark"
-              className="size-10 shrink-0 text-fg print:text-[#0A1628]"
+              className="size-10 shrink-0 text-fg print:text-[#0A0C10]"
             />
             <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E25822] print:text-neutral-700">
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF5A1F] print:text-neutral-700">
               Road Day Sheet {profile.artistName ? `· ${profile.artistName}` : ""}
             </div>
             <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-fg sm:text-3xl print:text-black">
@@ -282,7 +282,7 @@ function RoadDaySheetPage() {
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-soft print:text-neutral-700">
               <span className="inline-flex items-center gap-1 font-semibold">
-                <MapPin className="size-3.5 text-[#E25822] print:text-neutral-700" />
+                <MapPin className="size-3.5 text-[#FF5A1F] print:text-neutral-700" />
                 {gig.city || "City TBD"}
               </span>
               {gig.corridor ? (
@@ -321,7 +321,7 @@ function RoadDaySheetPage() {
         {/* Chronological Run-of-Show Timeline */}
         <section aria-label="Run of show timeline" className="print:break-inside-avoid">
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted print:text-neutral-700">
-            <Clock className="size-3.5 text-[#E25822] print:text-neutral-700" /> Run of Show
+            <Clock className="size-3.5 text-[#FF5A1F] print:text-neutral-700" /> Run of Show
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {timeline.map((slot) => (
@@ -354,7 +354,7 @@ function RoadDaySheetPage() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapsQuery)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E25822]/50 bg-[#E25822]/12 px-3 text-xs font-bold text-[#ffb088] hover:bg-[#E25822]/20 print:hidden"
+                className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#FF5A1F]/50 bg-[#FF5A1F]/12 px-3 text-xs font-bold text-[#ffb088] hover:bg-[#FF5A1F]/20 print:hidden"
               >
                 <Navigation className="size-3.5" /> Open in Maps ↗
               </a>
@@ -384,7 +384,7 @@ function RoadDaySheetPage() {
                 </a>
                 <a
                   href={`sms:${cleanPhone}`}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
                 >
                   <MessageSquare className="size-3.5" /> Text
                 </a>
@@ -412,7 +412,7 @@ function RoadDaySheetPage() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted print:text-neutral-700">
-              <ShieldCheck className="size-3.5 text-[#E25822] print:text-neutral-700" /> Deal &amp; Readiness Snapshot
+              <ShieldCheck className="size-3.5 text-[#FF5A1F] print:text-neutral-700" /> Deal &amp; Readiness Snapshot
             </div>
             <div className="flex flex-wrap gap-1.5">
               {[

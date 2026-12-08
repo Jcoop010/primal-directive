@@ -155,9 +155,9 @@ export function MerchPosModal({
       className="fixed inset-0 z-[80] flex flex-col bg-[#05080d] text-fg"
     >
       {/* Top POS Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#243652] bg-[#0A1628] px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B365D] bg-[#0A0C10] px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="grid size-9 place-items-center rounded-lg bg-[#E25822]/20 text-[#E25822]">
+          <div className="grid size-9 place-items-center rounded-lg bg-[#FF5A1F]/20 text-[#FF5A1F]">
             <ShoppingBag className="size-4" />
           </div>
           <div>
@@ -195,7 +195,7 @@ export function MerchPosModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-bold text-fg hover:border-[#E25822]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-bold text-fg hover:border-[#FF5A1F]"
           >
             <X className="size-4" /> Exit POS
           </button>
@@ -228,8 +228,8 @@ export function MerchPosModal({
                       soldOut
                         ? "border-line/50 bg-surface/40 opacity-45"
                         : qty > 0
-                          ? "border-[#E25822] bg-[#0A1628] shadow-[0_0_24px_rgba(226,88,34,0.22)]"
-                          : "border-[#243652] bg-[#0c1420] hover:border-[#E25822]/70",
+                          ? "border-[#FF5A1F] bg-[#0A0C10] shadow-[0_0_24px_rgba(226,88,34,0.22)]"
+                          : "border-[#1B365D] bg-[#0c1420] hover:border-[#FF5A1F]/70",
                     )}
                   >
                     <button
@@ -244,7 +244,7 @@ export function MerchPosModal({
                             {product.name}
                           </span>
                           {qty > 0 ? (
-                            <span className="tabular rounded-full bg-[#E25822] px-2 py-0.5 text-xs font-black text-white">
+                            <span className="tabular rounded-full bg-[#FF5A1F] px-2 py-0.5 text-xs font-black text-white">
                               ×{qty}
                             </span>
                           ) : null}
@@ -289,7 +289,7 @@ export function MerchPosModal({
         </div>
 
         {/* Right Tender & Ring Dock */}
-        <aside className="flex flex-col justify-between border-t border-[#243652] bg-[#0A1628]/95 p-4 lg:col-span-4 lg:border-t-0 lg:border-l">
+        <aside className="flex flex-col justify-between border-t border-[#1B365D] bg-[#0A0C10]/95 p-4 lg:col-span-4 lg:border-t-0 lg:border-l">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-muted">Current order</span>
@@ -342,7 +342,7 @@ export function MerchPosModal({
                   className={cn(
                     "min-h-10 rounded-lg border text-xs font-bold uppercase",
                     paymentMethod === method
-                      ? "border-[#E25822] bg-[#E25822]/20 text-[#ffb088]"
+                      ? "border-[#FF5A1F] bg-[#FF5A1F]/20 text-[#ffb088]"
                       : "border-line bg-bg/60 text-muted hover:text-fg",
                   )}
                 >
@@ -391,7 +391,7 @@ export function MerchPosModal({
             ) : null}
           </div>
 
-          <div className="mt-4 space-y-3 border-t border-[#243652] pt-4">
+          <div className="mt-4 space-y-3 border-t border-[#1B365D] pt-4">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-muted">Total</span>
               <span className="tabular font-display text-3xl font-extrabold text-fg">
@@ -406,7 +406,7 @@ export function MerchPosModal({
                 "flex min-h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-extrabold transition-all disabled:opacity-35",
                 justRang
                   ? "bg-live text-[#05080d]"
-                  : "bg-[#E25822] text-white hover:bg-[#D35400]",
+                  : "bg-[#FF5A1F] text-white hover:bg-[#D35400]",
               )}
             >
               {justRang ? (

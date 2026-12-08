@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { BrandLogo } from "@/components/brand-logo";
 import { loadAppState, saveAppState } from "@/lib/persistence";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useMusician } from "@/lib/store";
@@ -169,7 +170,7 @@ export function DurableSync() {
       className="fixed inset-0 z-[100] grid place-items-center bg-bg/95 px-5 py-8 backdrop-blur-sm"
     >
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card">
-        <div className="text-[11px] font-bold tracking-[0.22em] text-accent">PRIMAL DIRECTIVE</div>
+        <BrandLogo variant="horizontal" className="text-fg" />
         <h2 className="mt-3 text-xl font-extrabold tracking-tight">
           {syncStatus === "error" ? "Workspace not loaded" : "Loading your workspace"}
         </h2>

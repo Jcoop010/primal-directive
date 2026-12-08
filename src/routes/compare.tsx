@@ -102,7 +102,7 @@ function ComparePage() {
               <th scope="col" className="px-4 py-3">
                 Capability
               </th>
-              <th scope="col" className="px-4 py-3 text-[#EA580C]">
+              <th scope="col" className="px-4 py-3 text-[#FF5A1F]">
                 Primal Directive
               </th>
               <th scope="col" className="px-4 py-3">
@@ -118,7 +118,7 @@ function ComparePage() {
                 </th>
                 <td className="px-4 py-3 text-xs text-soft">
                   <span className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-3.5 shrink-0 text-[#EA580C]" />
+                    <Check className="mt-0.5 size-3.5 shrink-0 text-[#FF5A1F]" />
                     <span>{row.primal}</span>
                   </span>
                 </td>
@@ -143,13 +143,13 @@ function ComparePage() {
       <div className="flex flex-wrap gap-3">
         <Link
           to="/check"
-          className="inline-flex min-h-11 items-center rounded-xl bg-[#EA580C] px-5 text-xs font-bold text-white hover:bg-[#D35400]"
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#FF5A1F] px-5 text-xs font-bold text-white hover:bg-[#D35400]"
         >
           Run the free leak check
         </Link>
         <Link
           to="/pricing"
-          className="inline-flex min-h-11 items-center rounded-xl border border-line-strong bg-bg/70 px-5 text-xs font-bold text-fg hover:border-[#EA580C]/50"
+          className="inline-flex min-h-11 items-center rounded-xl border border-line-strong bg-bg/70 px-5 text-xs font-bold text-fg hover:border-[#FF5A1F]/50"
         >
           See all plans
         </Link>

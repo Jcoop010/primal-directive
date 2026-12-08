@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 @theme {
-  --color-bg: #07090c;
+  --color-bg: #0A0C10;
   --color-surface: #101419;
   --color-surface-2: #151a20;
   --color-fg: #f5f7f9;
@@ -10,20 +10,22 @@
   --color-soft: #cbd2d8;
   --color-line: #28313a;
   --color-line-strong: #3a4652;
-  --color-accent: #ff7a18;
+  --color-accent: #FF5A1F;
   --color-accent-fg: #101214;
+  --color-navy: #1B365D;
+  --color-paper: #F8FAFC;
   --color-live: #55d49a;
   --color-danger: #ff6b6b;
   --color-warn: #ffc36e;
   --color-info: #72a7ff;
-  --color-background: #07090c;
+  --color-background: #0A0C10;
   --color-foreground: #f5f7f9;
   --color-border: #28313a;
   --color-card: #101419;
-  --color-primary: #ff7a18;
+  --color-primary: #FF5A1F;
   --color-primary-foreground: #101214;
   --color-muted-foreground: #9aa5af;
-  --color-ring: #ff7a18;
+  --color-ring: #FF5A1F;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: 8px;
@@ -57,7 +59,7 @@
     background-color: var(--color-bg);
     background-image: radial-gradient(
       900px 420px at 50% -160px,
-      #121a22 0%,
+      #141c28 0%,
       var(--color-bg) 58%
     );
     background-attachment: fixed;
@@ -98,7 +100,7 @@
 /* Primal Directive: premium unified interaction language */
 @layer base {
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
-  ::selection { background: #ff7a1850; color: #fff; }
+  ::selection { background: #FF5A1F50; color: #fff; }
   * { scrollbar-color: #38434d transparent; }
 }
 @layer components {
@@ -131,7 +133,7 @@
     mask-image: linear-gradient(to bottom, #000, transparent 90%);
   }
   .command-glow {
-    background: radial-gradient(ellipse at 15% 0%, rgba(255, 122, 24, .14), transparent 46%), radial-gradient(ellipse at 85% 5%, rgba(114, 167, 255, .12), transparent 48%);
+    background: radial-gradient(ellipse at 15% 0%, rgba(255, 90, 31, .14), transparent 46%), radial-gradient(ellipse at 85% 5%, rgba(114, 167, 255, .12), transparent 48%);
   }
   .command-kicker { font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
   .command-link { position: relative; isolation: isolate; }
@@ -153,7 +155,7 @@
     border-radius: var(--radius-lg);
   }
   .command-surface:focus-within {
-    border-color: rgba(255, 122, 24, .45);
+    border-color: rgba(255, 90, 31, .45);
   }
   .metric-value, .tabular { font-variant-numeric: tabular-nums; }
 }
@@ -178,10 +180,10 @@
 /* Immersion layer: tactile interactions without altering the approved card layout. */
 @layer components {
   .command-link[aria-current="page"] {
-    background-image: linear-gradient(90deg, rgba(255, 122, 24, .10), transparent 78%);
+    background-image: linear-gradient(90deg, rgba(255, 90, 31, .10), transparent 78%);
   }
   .command-link[aria-current="page"]::before {
-    box-shadow: 0 0 14px rgba(255, 122, 24, .3);
+    box-shadow: 0 0 14px rgba(255, 90, 31, .3);
   }
   details > summary {
     cursor: pointer;
@@ -196,7 +198,7 @@
   }
   :where(input, textarea, select):not(:disabled):focus-visible {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgba(255, 122, 24, .12);
+    box-shadow: 0 0 0 3px rgba(255, 90, 31, .12);
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

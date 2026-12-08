@@ -65,7 +65,7 @@ const PRIORITY_FILTERS: ReadonlyArray<{ key: "all" | SignalPriorityTier; label: 
 ];
 
 const STATUS_STYLE: Record<AgentSignalStatus, string> = {
-  new: "border-[#E25822]/50 bg-[#E25822]/15 text-[#ff9b6a]",
+  new: "border-[#FF5A1F]/50 bg-[#FF5A1F]/15 text-[#ff9b6a]",
   approved: "border-live/45 bg-live/12 text-live",
   reviewed: "border-info/45 bg-info/12 text-info",
   imported: "border-live/45 bg-live/12 text-live",
@@ -74,7 +74,7 @@ const STATUS_STYLE: Record<AgentSignalStatus, string> = {
 };
 
 const PRIORITY_STYLE: Record<SignalPriorityTier, string> = {
-  high: "border-[#E25822]/60 bg-[#E25822]/20 text-[#ffb088]",
+  high: "border-[#FF5A1F]/60 bg-[#FF5A1F]/20 text-[#ffb088]",
   medium: "border-warn/45 bg-warn/12 text-warn",
   low: "border-line bg-bg text-muted",
 };
@@ -344,11 +344,11 @@ function SignalsInboxPage() {
 
       <section
         aria-label="Signals triage controls"
-        className="rounded-2xl border border-[#243652] bg-[#0A1628]/90 p-4 shadow-card sm:p-5"
+        className="rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-4 shadow-card sm:p-5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#E25822]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF5A1F]">
               <Sparkles className="size-3.5" /> Signal Command Center
             </div>
             <h2 className="mt-0.5 font-display text-lg font-bold text-fg">
@@ -371,9 +371,9 @@ function SignalsInboxPage() {
                         : "score",
                 }))
               }
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#E25822]/60"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]/60"
             >
-              <ArrowUpDown className="size-3.5 text-[#E25822]" />
+              <ArrowUpDown className="size-3.5 text-[#FF5A1F]" />
               <span>
                 Sort:{" "}
                 {sortMode === "score"
@@ -396,7 +396,7 @@ function SignalsInboxPage() {
         </div>
 
         <div className="mt-3 flex flex-col gap-2 border-t border-line/70 pt-3 sm:flex-row sm:items-center">
-          <label className="flex min-h-9 flex-1 items-center gap-2 rounded-lg border border-line bg-bg/70 px-3 text-xs text-muted focus-within:border-[#E25822]">
+          <label className="flex min-h-9 flex-1 items-center gap-2 rounded-lg border border-line bg-bg/70 px-3 text-xs text-muted focus-within:border-[#FF5A1F]">
             <Search className="size-3.5 shrink-0 text-muted" />
             <span className="sr-only">Search signals</span>
             <input
@@ -418,7 +418,7 @@ function SignalsInboxPage() {
                 className={cn(
                   "min-h-9 rounded-lg border px-2.5 text-xs font-semibold capitalize",
                   statusFilter === item
-                    ? "border-[#E25822] bg-[#E25822]/15 text-fg"
+                    ? "border-[#FF5A1F] bg-[#FF5A1F]/15 text-fg"
                     : "border-line bg-bg/50 text-muted hover:text-fg",
                 )}
               >
@@ -439,12 +439,12 @@ function SignalsInboxPage() {
                 "inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold",
                 priorityFilter === item.key
                   ? item.key === "high"
-                    ? "border-[#E25822] bg-[#E25822]/20 text-[#ffb088]"
+                    ? "border-[#FF5A1F] bg-[#FF5A1F]/20 text-[#ffb088]"
                     : "border-accent/60 bg-accent/15 text-fg"
                   : "border-line bg-bg/40 text-muted hover:text-fg",
               )}
             >
-              {item.key === "high" ? <Flame className="size-3 text-[#E25822]" /> : null}
+              {item.key === "high" ? <Flame className="size-3 text-[#FF5A1F]" /> : null}
               {item.label}
             </button>
           ))}
@@ -452,7 +452,7 @@ function SignalsInboxPage() {
             <button
               type="button"
               onClick={resetAllFilters}
-              className="ml-auto inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-[#E25822] hover:underline"
+              className="ml-auto inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-[#FF5A1F] hover:underline"
             >
               <RotateCcw className="size-3" /> Reset
             </button>
@@ -462,13 +462,13 @@ function SignalsInboxPage() {
         <div className="mt-3 border-t border-line/70 pt-3">
           <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3 text-[#E25822]" /> Anchor-date routing gap
+              <MapPin className="size-3 text-[#FF5A1F]" /> Anchor-date routing gap
             </span>
             {hasAnchors ? (
               <button
                 type="button"
                 onClick={() => setFilterState((prev) => clearAnchorsFromFilterState(prev))}
-                className="text-[11px] font-semibold normal-case text-[#E25822] hover:underline"
+                className="text-[11px] font-semibold normal-case text-[#FF5A1F] hover:underline"
               >
                 Clear anchors
               </button>
@@ -507,8 +507,8 @@ function SignalsInboxPage() {
                   className={cn(
                     "inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition-colors",
                     isSelected
-                      ? "border-[#E25822] bg-[#E25822]/20 text-[#ffb088]"
-                      : "border-line bg-bg/50 text-soft hover:border-[#E25822]/60 hover:text-fg",
+                      ? "border-[#FF5A1F] bg-[#FF5A1F]/20 text-[#ffb088]"
+                      : "border-line bg-bg/50 text-soft hover:border-[#FF5A1F]/60 hover:text-fg",
                   )}
                 >
                   {preset.label}
@@ -524,14 +524,14 @@ function SignalsInboxPage() {
               value={prevCity}
               onChange={(e) => updateAnchorField("prevCity", e.target.value)}
               placeholder="Prev stop (e.g. Nashville, TN)"
-              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#E25822]"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#FF5A1F]"
             />
             <input
               type="date"
               aria-label="Previous stop date"
               value={prevDate}
               onChange={(e) => updateAnchorField("prevDate", e.target.value)}
-              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#E25822]"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#FF5A1F]"
             />
             <input
               type="text"
@@ -539,14 +539,14 @@ function SignalsInboxPage() {
               value={nextCity}
               onChange={(e) => updateAnchorField("nextCity", e.target.value)}
               placeholder="Next stop (e.g. Asheville, NC)"
-              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#E25822]"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#FF5A1F]"
             />
             <input
               type="date"
               aria-label="Next stop date"
               value={nextDate}
               onChange={(e) => updateAnchorField("nextDate", e.target.value)}
-              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#E25822]"
+              className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-bg/70 px-3 text-xs text-fg outline-none focus:border-[#FF5A1F]"
             />
           </div>
         </div>
@@ -591,7 +591,7 @@ function SignalsInboxPage() {
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-4 text-xs font-bold text-white hover:bg-[#D35400]"
+                className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-4 text-xs font-bold text-white hover:bg-[#D35400]"
               >
                 <RotateCcw className="size-3.5" /> Reset filters &amp; anchors
               </button>
@@ -634,13 +634,13 @@ function SignalsInboxPage() {
                 onMouseEnter={() => setFocusedIdx(index)}
                 className={cn(
                   "min-w-0 rounded-2xl border p-4 shadow-card transition-all sm:p-5",
-                  isFocused && "ring-2 ring-[#E25822]/70",
+                  isFocused && "ring-2 ring-[#FF5A1F]/70",
                   isConverted
                     ? "border-live/35 border-l-4 border-l-live bg-surface"
                     : isArchivedOrRejected
                       ? "border-line/70 bg-surface/60 opacity-75"
                       : isHigh
-                        ? "border-[#E25822]/45 bg-[#0A1628]/95"
+                        ? "border-[#FF5A1F]/45 bg-[#0A0C10]/95"
                         : "border-line bg-surface",
                 )}
               >
@@ -670,7 +670,7 @@ function SignalsInboxPage() {
                         PRIORITY_STYLE[signal.priorityTier],
                       )}
                     >
-                      {isHigh ? <Flame className="size-3 text-[#E25822]" /> : null}
+                      {isHigh ? <Flame className="size-3 text-[#FF5A1F]" /> : null}
                       {signal.fitScore} · {signal.priorityTier}
                     </span>
                     {typeof signal.computedGapScore === "number" && signal.computedGapLabel ? (
@@ -711,7 +711,7 @@ function SignalsInboxPage() {
                     </span>
                   ) : null}
                   {signal.billRole ? (
-                    <span className="rounded-full border border-[#243652] bg-[#0A1628] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-soft">
+                    <span className="rounded-full border border-[#1B365D] bg-[#0A0C10] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-soft">
                       {signal.billRole.replace("_", " ")}
                     </span>
                   ) : null}
@@ -793,9 +793,9 @@ function SignalsInboxPage() {
                           gapReason: signal.computedGapReason,
                         })
                       }
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#E25822]/60 bg-[#0A1628] px-3.5 text-xs font-bold text-[#ffb088] hover:border-[#E25822] hover:bg-[#E25822]/15 disabled:opacity-40"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#FF5A1F]/60 bg-[#0A0C10] px-3.5 text-xs font-bold text-[#ffb088] hover:border-[#FF5A1F] hover:bg-[#FF5A1F]/15 disabled:opacity-40"
                     >
-                      <Music2 className="size-3.5 text-[#E25822]" />
+                      <Music2 className="size-3.5 text-[#FF5A1F]" />
                       {busyKind === "convert" ? "Converting…" : "Convert to Lead"}
                     </button>
                   )}
@@ -804,7 +804,7 @@ function SignalsInboxPage() {
                     type="button"
                     disabled={isBusy || signal.status === "approved" || isConverted}
                     onClick={() => void setStatus(signal.id, "approved", "approve")}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400] disabled:opacity-40"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 text-xs font-bold text-white hover:bg-[#D35400] disabled:opacity-40"
                   >
                     <Check className="size-3.5" />
                     {busyKind === "approve" ? "Approving…" : "Approve"}

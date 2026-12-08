@@ -391,7 +391,7 @@ function GigForm({
       {/* Sticky Pre-Show Net Yield & Settlement Summary Bar */}
       <div
         aria-label="Live pre-show net yield summary"
-        className="sticky top-0 z-10 -mx-5 border-y border-[#243652] bg-[#0A1628]/95 px-5 py-2.5 backdrop-blur-md"
+        className="sticky top-0 z-10 -mx-5 border-y border-[#1B365D] bg-[#0A0C10]/95 px-5 py-2.5 backdrop-blur-md"
       >
         <div className="grid grid-cols-4 gap-2 text-center">
           <div className="min-w-0">
@@ -435,7 +435,7 @@ function GigForm({
           </div>
         </div>
         {settlement.hasActuals ? (
-          <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#243652]/80 pt-2 text-center">
+          <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[#1B365D]/80 pt-2 text-center">
             <div className="min-w-0">
               <div className="text-[10px] font-semibold uppercase tracking-wide text-info">
                 Settled net
@@ -480,7 +480,7 @@ function GigForm({
         <div
           role="tablist"
           aria-label="Gig drawer sections"
-          className="mt-2.5 grid grid-cols-4 gap-1 rounded-lg border border-[#243652] bg-bg/80 p-1"
+          className="mt-2.5 grid grid-cols-4 gap-1 rounded-lg border border-[#1B365D] bg-bg/80 p-1"
         >
           {(
             [
@@ -498,7 +498,7 @@ function GigForm({
               onClick={() => setActiveTab(tab.id)}
               className={`min-h-8 rounded-md px-2 text-[11px] font-bold transition-colors ${
                 activeTab === tab.id
-                  ? "bg-[#E25822] text-white shadow-sm"
+                  ? "bg-[#FF5A1F] text-white shadow-sm"
                   : "text-muted hover:text-fg"
               }`}
             >
@@ -717,7 +717,7 @@ function GigForm({
         aria-label="Booking stage and readiness"
         className={
           activeTab === "overview"
-            ? "space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/80 p-3.5"
             : "hidden"
         }
       >
@@ -760,7 +760,7 @@ function GigForm({
                 type="checkbox"
                 checked={item.checked}
                 onChange={item.toggle}
-                className="size-4 accent-[#E25822]"
+                className="size-4 accent-[#FF5A1F]"
               />
               <span>{item.label}</span>
             </label>
@@ -773,13 +773,13 @@ function GigForm({
         aria-label="Outreach draft"
         className={
           activeTab === "pitch"
-            ? "space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/80 p-3.5"
             : "hidden"
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-fg">3. Outreach draft</h3>
-          <span className="rounded-full border border-[#E25822]/40 bg-[#E25822]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffb088]">
+          <span className="rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffb088]">
             Human-reviewed only
           </span>
         </div>
@@ -803,7 +803,7 @@ function GigForm({
               className={`min-h-10 rounded-lg border px-3.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
                 draftCopied
                   ? "border-live/60 bg-live/15 text-live"
-                  : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]"
+                  : "border-line-strong bg-surface-2 text-fg hover:border-[#FF5A1F]"
               }`}
             >
               {draftCopied ? "Copied!" : "Copy draft"}
@@ -813,7 +813,7 @@ function GigForm({
                 to="/outreach"
                 search={{ gig: initial.id }}
                 onClick={() => useMusician.getState().setComposer({ gigOpen: false, editingGigId: undefined })}
-                className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
+                className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#FF5A1F] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
               >
                 Open in Outreach →
               </Link>
@@ -1013,7 +1013,7 @@ function GigForm({
               className={`min-h-9 rounded-lg border px-3 text-xs font-semibold transition-colors disabled:opacity-40 ${
                 receiptCopied
                   ? "border-live/60 bg-live/15 text-live"
-                  : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]"
+                  : "border-line-strong bg-surface-2 text-fg hover:border-[#FF5A1F]"
               }`}
             >
               {receiptCopied ? "Copied!" : "Copy Settlement Receipt"}
@@ -1049,7 +1049,7 @@ function GigForm({
         aria-label="Show advance and day-of-show logistics"
         className={
           activeTab === "advance"
-            ? "space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/80 p-3.5"
+            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/80 p-3.5"
             : "hidden"
         }
       >
@@ -1057,7 +1057,7 @@ function GigForm({
           <h3 className="text-sm font-semibold text-fg">
             5. Show advance &amp; day-of-show logistics
           </h3>
-          <span className="rounded-full border border-[#E25822]/40 bg-[#E25822]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffb088]">
+          <span className="rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#ffb088]">
             Human-reviewed only
           </span>
         </div>
@@ -1143,7 +1143,7 @@ function GigForm({
               to="/day-sheet"
               search={{ gig: initial.id }}
               onClick={() => useMusician.getState().setComposer({ gigOpen: false, editingGigId: undefined })}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
             >
               Open Day Sheet →
             </Link>
@@ -1154,7 +1154,7 @@ function GigForm({
             className={`min-h-10 rounded-lg border px-3 text-xs font-semibold transition-colors ${
               advanceCopied === "email"
                 ? "border-live/60 bg-live/15 text-live"
-                : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]"
+                : "border-line-strong bg-surface-2 text-fg hover:border-[#FF5A1F]"
             }`}
           >
             {advanceCopied === "email" ? "Copied!" : "Copy Advance Email"}
@@ -1165,7 +1165,7 @@ function GigForm({
             className={`min-h-10 rounded-lg border px-3 text-xs font-semibold transition-colors ${
               advanceCopied === "call"
                 ? "border-live/60 bg-live/15 text-live"
-                : "border-line-strong bg-surface-2 text-fg hover:border-[#E25822]"
+                : "border-line-strong bg-surface-2 text-fg hover:border-[#FF5A1F]"
             }`}
           >
             {advanceCopied === "call" ? "Copied!" : "Copy Band Call-Sheet"}

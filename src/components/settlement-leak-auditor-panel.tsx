@@ -185,7 +185,7 @@ export function SettlementLeakAuditorPanel(props: {
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#243652] bg-[#0A1628]/90 p-3.5">
+    <div className="space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/90 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#ffb088]">
@@ -275,7 +275,7 @@ export function SettlementLeakAuditorPanel(props: {
         </label>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 border-t border-[#243652] pt-2.5 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 border-t border-[#1B365D] pt-2.5 sm:grid-cols-3">
         <label className="space-y-1 text-[11px] text-soft">
           <span>Sheet gross box ($)</span>
           <Input
@@ -373,7 +373,7 @@ export function SettlementLeakAuditorPanel(props: {
         </label>
       </div>
 
-      <div className="space-y-2 border-t border-[#243652] pt-2.5">
+      <div className="space-y-2 border-t border-[#1B365D] pt-2.5">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <label className="space-y-1 text-[11px] text-soft">
             <span>Soft-goods cut (%)</span>
@@ -423,7 +423,7 @@ export function SettlementLeakAuditorPanel(props: {
             type="checkbox"
             checked={venueProvidesSeller}
             onChange={(e) => setVenueProvidesSeller(e.target.checked)}
-            className="size-3.5 accent-[#E25822]"
+            className="size-3.5 accent-[#FF5A1F]"
           />
           <span>Venue provided dedicated merch seller</span>
         </label>
@@ -497,7 +497,7 @@ export function SettlementLeakAuditorPanel(props: {
               <button
                 type="button"
                 onClick={copyDisputeMemo}
-                className="min-h-9 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+                className="min-h-9 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
               >
                 {memoCopied ? "Copied Memo!" : "Copy Reconciliation Memo"}
               </button>
@@ -506,7 +506,7 @@ export function SettlementLeakAuditorPanel(props: {
                   type="button"
                   disabled={saving}
                   onClick={() => void persistAudit()}
-                  className="min-h-9 rounded-lg bg-[#E25822] px-3 text-xs font-bold text-white hover:bg-[#D35400] disabled:opacity-50"
+                  className="min-h-9 rounded-lg bg-[#FF5A1F] px-3 text-xs font-bold text-white hover:bg-[#D35400] disabled:opacity-50"
                 >
                   {saving ? "Saving…" : "Save Audit"}
                 </button>

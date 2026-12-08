@@ -243,10 +243,10 @@ function GigsPage() {
         <div className="command-surface hidden rounded-xl p-3 md:block"><div className="command-kicker text-muted">Source recorded</div><div className="mt-2 font-display text-3xl font-extrabold tabular">{sourced.length}<span className="text-sm text-muted"> / {active.length}</span></div><p className="mt-1 text-xs text-muted">Source recorded ≠ verified</p></div>
         <div className="command-surface hidden rounded-xl p-4 md:block"><div className="command-kicker text-muted">Open pipeline</div><div className="mt-2 font-display text-2xl font-extrabold tabular text-live">{money(pipelineValue(gigs))}</div><p className="mt-1 text-xs text-muted">Unconfirmed opportunity value</p></div>
       </section>
-      <section aria-label="Multi-date run roll-up economics" className="mb-4 rounded-2xl border border-[#243652] bg-[#0A1628]/90 p-4 shadow-card">
+      <section aria-label="Multi-date run roll-up economics" className="mb-4 rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E25822]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5A1F]">
               Multi-Date Run Roll-Up
             </div>
             <p className="mt-0.5 text-xs text-muted">
@@ -281,7 +281,7 @@ function GigsPage() {
             className={cn(
               "min-h-8 rounded-full border px-2.5 text-[11px] font-semibold",
               runRollup.selectedRun === "all"
-                ? "border-[#E25822] bg-[#E25822]/20 text-[#ffb088]"
+                ? "border-[#FF5A1F] bg-[#FF5A1F]/20 text-[#ffb088]"
                 : "border-line bg-bg/50 text-muted hover:text-fg",
             )}
           >
@@ -296,8 +296,8 @@ function GigsPage() {
               className={cn(
                 "min-h-8 max-w-full truncate rounded-full border px-2.5 text-[11px] font-semibold",
                 runRollup.selectedRun === run
-                  ? "border-[#E25822] bg-[#E25822]/20 text-[#ffb088]"
-                  : "border-line bg-bg/50 text-soft hover:border-[#E25822]/50 hover:text-fg",
+                  ? "border-[#FF5A1F] bg-[#FF5A1F]/20 text-[#ffb088]"
+                  : "border-line bg-bg/50 text-soft hover:border-[#FF5A1F]/50 hover:text-fg",
               )}
             >
               {run}
@@ -420,7 +420,7 @@ function GigsPage() {
           {visibleStages.length === 0 && <div className="command-surface rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">No opportunities match the current filters.</div>}
           {visibleStages.map((status) => {
             const items = shown.filter((gig) => gig.status === status);
-            return <div key={status} onDragOver={(event) => { event.preventDefault(); if (dropStage !== status) setDropStage(status); }} onDragLeave={() => { if (dropStage === status) setDropStage(null); }} onDrop={(event) => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain") || draggingGigId; setDropStage(null); setDraggingGigId(null); const dropped = gigs.find((g) => g.id === id); if (dropped) moveGigStage(dropped, status); }} className={cn("command-surface min-w-0 rounded-2xl p-3 transition-shadow", dropStage === status && "ring-2 ring-[#E25822]/70", items.length === 0 && (shown.length > 0 || status !== (filter === 'all' ? 'lead' : filter)) && "hidden md:block")}>
+            return <div key={status} onDragOver={(event) => { event.preventDefault(); if (dropStage !== status) setDropStage(status); }} onDragLeave={() => { if (dropStage === status) setDropStage(null); }} onDrop={(event) => { event.preventDefault(); const id = event.dataTransfer.getData("text/plain") || draggingGigId; setDropStage(null); setDraggingGigId(null); const dropped = gigs.find((g) => g.id === id); if (dropped) moveGigStage(dropped, status); }} className={cn("command-surface min-w-0 rounded-2xl p-3 transition-shadow", dropStage === status && "ring-2 ring-[#FF5A1F]/70", items.length === 0 && (shown.length > 0 || status !== (filter === 'all' ? 'lead' : filter)) && "hidden md:block")}>
               <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-3"><h2 className="text-xs font-bold uppercase tracking-wider text-soft">{GIG_STATUS_LABEL[status]}</h2><span className="rounded-full bg-surface-2 px-2 py-1 text-[11px] font-bold tabular text-muted">{items.length}</span></div>
               <div className="space-y-2">
                 {items.map((gig) => {
@@ -434,7 +434,7 @@ function GigsPage() {
                       <button
                         type="button"
                         onClick={() => moveGigStage(gig, nextStage)}
-                        className="rounded-md border border-line-strong bg-surface-2 px-2 py-1 text-[10px] font-bold text-fg hover:border-[#E25822] hover:text-[#ffb088]"
+                        className="rounded-md border border-line-strong bg-surface-2 px-2 py-1 text-[10px] font-bold text-fg hover:border-[#FF5A1F] hover:text-[#ffb088]"
                       >
                         → {GIG_STATUS_LABEL[nextStage]}
                       </button>
@@ -444,7 +444,7 @@ function GigsPage() {
                     <Link
                       to="/day-sheet"
                       search={{ gig: gig.id }}
-                      className="shrink-0 font-bold text-[#E25822] hover:underline"
+                      className="shrink-0 font-bold text-[#FF5A1F] hover:underline"
                     >
                       Day Sheet →
                     </Link>
@@ -508,7 +508,7 @@ function GigsPage() {
               <Link
                 to="/day-sheet"
                 search={{ gig: g.id }}
-                className="font-semibold text-[#E25822] hover:underline"
+                className="font-semibold text-[#FF5A1F] hover:underline"
               >
                 Open Road Day Sheet →
               </Link>

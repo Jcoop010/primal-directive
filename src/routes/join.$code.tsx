@@ -42,7 +42,7 @@ function JoinPage() {
   return (
     <main className="grid min-h-dvh place-items-center px-5 py-10">
       <section className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-center shadow-card">
-        <BrandLogo variant="apkallu" className="mx-auto size-16" />
+        <BrandLogo variant="stacked" className="mx-auto text-fg" />
         {!result && !failed ? (
           <>
             <h1 className="mt-5 font-display text-2xl font-extrabold">Checking your invite…</h1>
@@ -60,7 +60,7 @@ function JoinPage() {
             </p>
             <Link
               to="/"
-              className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#EA580C] px-5 text-sm font-bold text-white hover:bg-[#D35400]"
+              className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#FF5A1F] px-5 text-sm font-bold text-white hover:bg-[#D35400]"
             >
               {result?.signedIn ? "Open workspace" : "Sign in to activate"}
             </Link>
@@ -76,7 +76,7 @@ function JoinPage() {
             </p>
             <Link
               to="/"
-              className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-line-strong px-5 text-sm font-bold text-fg hover:border-[#EA580C]/50"
+              className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-line-strong px-5 text-sm font-bold text-fg hover:border-[#FF5A1F]/50"
             >
               Go to Primal Directive
             </Link>

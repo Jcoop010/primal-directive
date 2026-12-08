@@ -102,9 +102,9 @@ function CalendarPage() {
             URL.revokeObjectURL(url);
             toast.success("Exported tour calendar (.ics)");
           }}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
         >
-          <Download className="size-3.5 text-[#E25822]" /> Export .ics
+          <Download className="size-3.5 text-[#FF5A1F]" /> Export .ics
         </button>
       </div>
       {followUps.length > 0 && (
