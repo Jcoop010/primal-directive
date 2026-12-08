@@ -62,9 +62,15 @@ function Account() {
           </p>
           {billing?.subscriptions.map((s, i) => (
             <p key={i} className="text-sm">
-              {s.plan} · {s.status}
+              {s.plan.replace("_", " ")} · {s.status}
               {s.cancel_at_period_end ? " · cancels at period end" : ""}
               {s.period_end ? ` · through ${new Date(s.period_end).toLocaleDateString()}` : ""}
+            </p>
+          ))}
+          {billing?.auditPasses?.map((p) => (
+            <p key={p.checkoutSessionId} className="text-sm text-live">
+              Tour Audit Pass · {p.status} · ${(p.amountTotal / 100).toFixed(0)} (purchased{" "}
+              {new Date(p.purchasedAt).toLocaleDateString()})
             </p>
           ))}
           <div className="flex flex-wrap gap-3">

@@ -5,11 +5,13 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { PGlite } from "@electric-sql/pglite";
+
 const compile = (s) =>
   "data:text/javascript;base64," +
   Buffer.from(
     ts.transpile(s, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 }),
   ).toString("base64");
+
 const policy = compile(
   readFileSync(new URL("../src/lib/billing-policy.ts", import.meta.url), "utf8"),
 );
@@ -21,13 +23,16 @@ const source = readFileSync(new URL("../src/lib/billing.server.ts", import.meta.
     "const getSql = async () => globalThis.__pdBillingSql;",
   )
   .replace('from "./billing-policy"', `from "${policy}"`);
+
 const { applyStripeEvent, subscriptionState } = await import(compile(source));
-test("billing webhook reconciliation is atomic, idempotent, account-scoped and follows authoritative subscription state", async () => {
+
+test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_command atomically and idempotently", async () => {
   const db = new PGlite();
   const old = { ...process.env };
   process.env.STRIPE_SECRET_KEY = "sk_test_fixture";
-  process.env.STRIPE_TEST_PRO_PRICE_ID = "price_test_pro";
-  process.env.STRIPE_TEST_STUDIO_PRICE_ID = "price_test_studio";
+  process.env.STRIPE_TEST_AUDIT_PASS_PRICE_ID = "price_test_audit_pass";
+  process.env.STRIPE_TEST_TOUR_PRO_PRICE_ID = "price_test_tour_pro";
+  process.env.STRIPE_TEST_ROSTER_COMMAND_PRICE_ID = "price_test_roster_command";
   const sqlFor = (client) => ({
     query: async (text, params = []) => (await client.query(text, params)).rows,
     transaction: (work) => db.transaction((tx) => work(sqlFor(tx))),
@@ -36,13 +41,22 @@ test("billing webhook reconciliation is atomic, idempotent, account-scoped and f
   try {
     await db.exec(readFileSync(new URL("../migrations/0001_auth.sql", import.meta.url), "utf8"));
     await db.exec(readFileSync(new URL("../migrations/0006_billing.sql", import.meta.url), "utf8"));
+    await db.exec(readFileSync(new URL("../migrations/0009_agent_signals.sql", import.meta.url), "utf8"));
+    await db.exec(
+      readFileSync(
+        new URL("../migrations/0018_settlement_auditor_corridor_billing.sql", import.meta.url),
+        "utf8",
+      ),
+    );
     await db.exec(
       `insert into "user"(id,name,email,"emailVerified") values('artist-a','A','a@example.invalid',true),('artist-b','B','b@example.invalid',true);insert into pd_billing_customers(user_id,customer_id,livemode) values('artist-a','cus_a',false),('artist-b','cus_b',false)`,
     );
-    let status = "active",
-      price = "price_test_pro",
-      calls = 0,
-      actualCustomer = "cus_a";
+    let status = "active";
+    let price = "price_test_tour_pro";
+    let calls = 0;
+    let actualCustomer = "cus_a";
+    let sessionCustomer = "cus_b";
+
     const provider = {
       subscriptions: {
         retrieve: async () => {
@@ -60,7 +74,20 @@ test("billing webhook reconciliation is atomic, idempotent, account-scoped and f
           };
         },
       },
+      checkout: {
+        sessions: {
+          retrieve: async (id) => ({
+            id,
+            customer: sessionCustomer,
+            payment_status: "paid",
+            payment_intent: "pi_audit_1",
+            amount_total: 29900,
+            line_items: { data: [{ price: { id: "price_test_audit_pass" } }] },
+          }),
+        },
+      },
     };
+
     const event = (id, created = 1, customer = "cus_a") => ({
       id,
       type: "customer.subscription.updated",
@@ -68,20 +95,38 @@ test("billing webhook reconciliation is atomic, idempotent, account-scoped and f
       created,
       data: { object: { id: "sub_a", customer } },
     });
+
     await applyStripeEvent(event("evt_1"), provider);
-    assert.equal((await subscriptionState("artist-a")).plan, "pro");
+    assert.equal((await subscriptionState("artist-a")).plan, "tour_pro");
     assert.equal((await subscriptionState("artist-b")).plan, "free");
+
+    // One-time $299 audit_pass checkout for artist-b
+    await applyStripeEvent(
+      {
+        id: "evt_pass_1",
+        type: "checkout.session.completed",
+        livemode: false,
+        created: 10,
+        data: { object: { id: "cs_pass_1", mode: "payment", customer: "cus_b" } },
+      },
+      provider,
+    );
+    const bState = await subscriptionState("artist-b");
+    assert.equal(bState.plan, "audit_pass");
+    assert.equal(bState.auditPasses.length, 1);
+    assert.equal(bState.auditPasses[0].amountTotal, 29900);
+
     await applyStripeEvent(event("evt_1"), provider);
     assert.equal(calls, 1);
-    price = "price_test_studio";
+    price = "price_test_roster_command";
     await applyStripeEvent(event("evt_2", 2), provider);
-    assert.equal((await subscriptionState("artist-a")).plan, "studio");
+    assert.equal((await subscriptionState("artist-a")).plan, "roster_command");
     status = "past_due";
     await applyStripeEvent(event("evt_3", 3), provider);
     assert.equal((await subscriptionState("artist-a")).plan, "free");
     status = "active";
     await applyStripeEvent(event("evt_4", 4), provider);
-    assert.equal((await subscriptionState("artist-a")).plan, "studio");
+    assert.equal((await subscriptionState("artist-a")).plan, "roster_command");
     status = "canceled";
     await applyStripeEvent(event("evt_5", 5), provider);
     assert.equal((await subscriptionState("artist-a")).plan, "free");

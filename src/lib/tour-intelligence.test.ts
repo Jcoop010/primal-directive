@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import {
   buildTourIcsCalendar,
@@ -7,6 +9,7 @@ import {
   computeShowDayHudState,
   estimateTourDriveLeg,
   projectUsCityPoint,
+  scoreCorridorDetourGap,
 } from "./tour-intelligence.ts";
 import type { Gig } from "./types.ts";
 
@@ -180,4 +183,51 @@ test("computeShowDayHudState tracks next milestone countdown and progress", () =
   assert.equal(hud.milestones[0]?.state, "past");
   assert.equal(hud.milestones[2]?.state, "next");
   assert.equal(hud.milestones[3]?.state, "upcoming");
+});
+
+test("scoreCorridorDetourGap scores 10-state detour miles/fuel and validates 50-venue seed manifest", () => {
+  const onRoute = scoreCorridorDetourGap({
+    prevCity: "Morgantown, WV",
+    candidateCity: "Pittsburgh, PA",
+    nextCity: "Columbus, OH",
+    estGrossYield: 950,
+    roomAndRoadFixedCost: 150,
+  });
+  const offRoute = scoreCorridorDetourGap({
+    prevCity: "Morgantown, WV",
+    candidateCity: "Chicago, IL",
+    nextCity: "Columbus, OH",
+    estGrossYield: 950,
+    roomAndRoadFixedCost: 150,
+  });
+
+  assert.ok(onRoute && offRoute);
+  assert.ok(
+    onRoute.detourMiles < offRoute.detourMiles,
+    `Pittsburgh detour (${onRoute.detourMiles} mi) should be much smaller than Chicago detour (${offRoute.detourMiles} mi)`,
+  );
+  assert.ok(onRoute.detourEfficiencyScore > offRoute.detourEfficiencyScore);
+  assert.ok((onRoute.estNetAfterDetourFuel ?? 0) > (offRoute.estNetAfterDetourFuel ?? 0));
+
+  const seedRaw = readFileSync(join(process.cwd(), "data", "corridor-venues-50.json"), "utf8");
+  const venues = JSON.parse(seedRaw) as Array<{
+    tier: number;
+    venue: string;
+    city: string;
+    state: string;
+    capacity: number;
+    calendarUrl: string;
+  }>;
+  assert.equal(venues.length, 50);
+  assert.equal(venues.filter((v) => v.tier === 1).length, 25);
+  assert.equal(venues.filter((v) => v.tier === 2).length, 25);
+
+  const allowedStates = new Set(["WV", "PA", "OH", "KY", "TN", "NC", "VA", "DC", "IN", "IL"]);
+  for (const v of venues) {
+    assert.ok(allowedStates.has(v.state), `Unexpected state ${v.state}`);
+    assert.ok(v.capacity >= 250 && v.capacity <= 1000, `Capacity out of 250-1000 range for ${v.venue}`);
+    assert.ok(v.calendarUrl.startsWith("https://"), `HTTPS URL required for ${v.venue}`);
+    assert.doesNotMatch(v.calendarUrl, /twitter\.com|x\.com/i);
+    assert.ok(projectUsCityPoint(v.city), `City ${v.city} must project cleanly on tour route map`);
+  }
 });

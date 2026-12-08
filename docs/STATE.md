@@ -8,7 +8,7 @@
 
 | Component | Status | Notes |
 | --- | --- | --- |
-| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`77025d8`, `dpl_GknMLeTAMBfGaqY9CoBqa43vEe4B`). |
+| **Production App** (`https://primal-directive-loose-ends-co.vercel.app`) | **LIVE & HEALTHY (`HTTP 200` on `/api/health`)** | Backed by Neon Postgres `neon-cerulean-candle`. Migrations `0001`–`0016` landed cleanly on `main` (`52a79c2`, `dpl_9H6pBRz6aNNkzUxDnm8SWpnhtja1`). |
 | **Production Database (Neon `neon-cerulean-candle`)** | **ACTIVE_HEALTHY (IPv4, No Auto-Pause)** | Replaced suspended Vercel Supabase stores (`supabase-carmine-lever`, `supabase-camel-flame`). `DATABASE_URL` auto-injected in Production & Preview. |
 | **Auth & Sign-In** | **PASS (Google + Email/Pass Live)** | `scripts/oauth-state-smoke.mjs` passed (`HTTP 200`, host-only `__Host-` state cookie). Microsoft OAuth ready once Entra creds are verified. |
 | **Band Discovery, Scoring & Conversion (`/signals` → `/gigs`)** | **LIVE & CLOSED-LOOP** | `POST /api/intake/agent-signal` (Bearer `AGENT_WEBHOOK_SECRET`) scores band/live-music signals (`0011`), surfaces them on `/signals`, and converts them idempotently into `status: "lead"` gigs (`0012`) linked to `/gigs?gig=<id>`. |
@@ -23,6 +23,11 @@
 ---
 
 ## Recent Agent Handoffs
+
+### 2026-12-07 18:50 EST — Antigravity
+- **Migration `0018`, 8-Rule Settlement Leak Auditor & Square Merch Reconciler (`feat/settlement-auditor-10state-avails-billing`):** Added `migrations/0018_settlement_auditor_corridor_billing.sql` (`pd_audit_passes`, `show_settlement_audits`, `corridor_routing_runs` with RLS + widened `pd_subscriptions` plan check), pure `src/lib/settlement-auditor.ts` (8 deterministic leak rules, `parseSquareMerchCsv`, `buildSettlementDisputeMemo`), `src/lib/settlement-audits.ts` (`authMiddleware` persistence), and `src/components/settlement-leak-auditor-panel.tsx` wired into `GigDrawer` (`Economics` tab).
+- **10-State Detour-Mile Gap Scorer, 50-Venue Seed & High-Margin Stripe Cutover:** Added `data/corridor-venues-50.json` (25 Tier-1 WV-adjacent hub clubs + 25 Tier-2 expansion rooms across `WV, PA, OH, KY, TN, NC, VA, DC, IN, IL`), `scoreCorridorDetourGap()` in `src/lib/tour-intelligence.ts` wired into `/signals`, and cut over `billing-policy.ts`, `billing.server.ts`, `billing.ts`, `pricing.tsx`, and `account.tsx` to `audit_pass` (`$299` one-time), `tour_pro` (`$199/mo`), and `roster_command` (`$599/mo`).
+- **Grok Bots & 30-Day `$0`-Spend Playbook:** Published `docs/GROK_BOTS_AND_30D_PLAYBOOK.md` (`corridor-avails-scout` & `settlement-leak-hunter` configs + 30-day zero-ad-spend outreach/teardown playbook) and verified full test, typecheck, lint, and Vite build gates.
 
 ### 2026-11-28 17:55 EST — Antigravity
 - **Immersive Flight-Deck Map, MPC Merch POS & Show Day HUD (`feat/immersive-flightdeck-pos-hud`):** Built `src/components/tour-route-map.tsx` (interactive glowing US Touring Route Map with color-coded drive arcs, corridor lead beacons, live HUD telemetry, and Recharts Stop-by-Stop Net Yield Horizon chart) wired into `/tour`.
