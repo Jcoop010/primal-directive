@@ -24,7 +24,9 @@ const source = readFileSync(new URL("../src/lib/billing.server.ts", import.meta.
   )
   .replace('from "./billing-policy"', `from "${policy}"`);
 
-const { applyStripeEvent, priceFor, subscriptionState } = await import(compile(source));
+const { applyStripeEvent, priceFor, resolveAppOrigin, subscriptionState } = await import(
+  compile(source)
+);
 
 test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_command atomically and idempotently", async () => {
   const db = new PGlite();
@@ -248,4 +250,24 @@ test("priceFor fails safely when Stripe price env vars are missing (no fallback 
   } finally {
     process.env = old;
   }
+});
+
+test("APP_ORIGIN follows APP_ORIGIN / BETTER_AUTH_URL and falls back safely", () => {
+  const fallback = "https://primal-directive-loose-ends-co.vercel.app";
+  assert.equal(resolveAppOrigin({}), fallback);
+  assert.equal(
+    resolveAppOrigin({ BETTER_AUTH_URL: "https://primaldirective.app/" }),
+    "https://primaldirective.app",
+  );
+  // An explicit APP_ORIGIN outranks the auth base URL.
+  assert.equal(
+    resolveAppOrigin({
+      APP_ORIGIN: "https://app.example.com",
+      BETTER_AUTH_URL: "https://primaldirective.app",
+    }),
+    "https://app.example.com",
+  );
+  // Unparsable or non-http(s) input never becomes a return URL.
+  assert.equal(resolveAppOrigin({ BETTER_AUTH_URL: "not a url" }), fallback);
+  assert.equal(resolveAppOrigin({ APP_ORIGIN: "javascript:alert(1)" }), fallback);
 });

@@ -75,7 +75,28 @@ export const FULL_ACCESS_PLANS: readonly PaidPlan[] = [
   "roster_command",
 ];
 
-export function hasFullAccess(plan: string): boolean {
+/** Split the comma-separated friends-beta allowlist into normalized emails. */
+export function parseBetaVipEmails(raw: string | undefined): string[] {
+  return (raw ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter((email) => email.includes("@"));
+}
+
+/** Case-insensitive friends-beta allowlist check against BETA_VIP_EMAILS. */
+export function isBetaVipEmail(email: string | null | undefined): boolean {
+  const normalized = email?.trim().toLowerCase();
+  if (!normalized) return false;
+  return parseBetaVipEmails(process.env.BETA_VIP_EMAILS).includes(normalized);
+}
+
+/**
+ * Full access is a paid plan/pass, or a friends-beta VIP email. The VIP
+ * allowlist keeps designated friends on full free access even after
+ * BILLING_ENABLED is turned on for public customers.
+ */
+export function hasFullAccess(plan: string, email?: string | null): boolean {
+  if (isBetaVipEmail(email)) return true;
   return (FULL_ACCESS_PLANS as readonly string[]).includes(plan);
 }
 

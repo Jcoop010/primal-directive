@@ -3,12 +3,38 @@ import { getSql } from "./db";
 import {
   entitledPlan,
   hasFullAccess,
+  isBetaVipEmail,
   PLAN_META,
   type OneTimePassPlan,
   type PaidPlan,
 } from "./billing-policy";
 
-export const APP_ORIGIN = "https://primal-directive-loose-ends-co.vercel.app";
+function originFromUrl(raw: string | undefined): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Base URL for Stripe return links. Prefer an explicit APP_ORIGIN, then the
+ * Better Auth base URL (which tracks the deployed domain), then the known
+ * production URL. Never invents a host from unparsable input.
+ */
+export function resolveAppOrigin(env: Record<string, string | undefined> = process.env): string {
+  return (
+    originFromUrl(env.APP_ORIGIN) ??
+    originFromUrl(env.BETTER_AUTH_URL) ??
+    "https://primal-directive-loose-ends-co.vercel.app"
+  );
+}
+
+export const APP_ORIGIN = resolveAppOrigin();
 
 const LIVE_PRICE_ENV: Record<PaidPlan, string> = {
   weekend_pass: "STRIPE_LIVE_WEEKEND_PASS_PRICE_ID",
@@ -140,9 +166,14 @@ export async function subscriptionState(userId: string) {
 export async function requirePaid(userId: string, rosterOnly = false) {
   if (!billingConfiguration().enabled) return;
   const state = await subscriptionState(userId);
+  const sql = await getSql();
+  const rows = await sql.query<{ email: string }>('select email from "user" where id=$1', [userId]);
+  const email = rows[0]?.email ?? null;
+  const vip = isBetaVipEmail(email);
   // Off-Season Vault is retention-only: it preserves an account between
-  // tours without granting full settlement-audit access.
-  if (!hasFullAccess(state.plan) || (rosterOnly && state.plan !== "roster_command")) {
+  // tours without granting full settlement-audit access. Friends-beta VIPs
+  // (BETA_VIP_EMAILS) keep full free access even when billing is enabled.
+  if (!hasFullAccess(state.plan, email) || (rosterOnly && state.plan !== "roster_command" && !vip)) {
     throw new Error(
       rosterOnly
         ? "Roster & Agency Command subscription required"

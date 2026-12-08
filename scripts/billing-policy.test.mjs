@@ -8,9 +8,36 @@ const compiled = ts.transpile(
   readFileSync(new URL("../src/lib/billing-policy.ts", import.meta.url), "utf8"),
   { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 );
-const { CHECKOUT_PLANS, entitledPlan, hasFullAccess, PLAN_META } = await import(
-  "data:text/javascript;base64," + Buffer.from(compiled).toString("base64")
-);
+const { CHECKOUT_PLANS, entitledPlan, hasFullAccess, isBetaVipEmail, parseBetaVipEmails, PLAN_META } =
+  await import("data:text/javascript;base64," + Buffer.from(compiled).toString("base64"));
+
+test("BETA_VIP_EMAILS grants friends full access when billing is enabled", () => {
+  const old = process.env.BETA_VIP_EMAILS;
+  try {
+    process.env.BETA_VIP_EMAILS = " Friend@Example.com , ,vip-two@example.com ";
+    assert.deepEqual(parseBetaVipEmails(process.env.BETA_VIP_EMAILS), [
+      "friend@example.com",
+      "vip-two@example.com",
+    ]);
+    assert.equal(isBetaVipEmail("FRIEND@example.COM"), true);
+    assert.equal(isBetaVipEmail("stranger@example.com"), false);
+    assert.equal(isBetaVipEmail(undefined), false);
+
+    // VIPs keep full access even with no paid plan (billing enabled for public customers)
+    assert.equal(hasFullAccess("free", "friend@example.com"), true);
+    // Non-VIP unpaid users remain gated
+    assert.equal(hasFullAccess("free", "stranger@example.com"), false);
+    assert.equal(hasFullAccess("off_season_vault", "stranger@example.com"), false);
+    // Paid plans keep working unchanged
+    assert.equal(hasFullAccess("tour_pro", "stranger@example.com"), true);
+
+    delete process.env.BETA_VIP_EMAILS;
+    assert.equal(hasFullAccess("free", "friend@example.com"), false);
+  } finally {
+    if (old === undefined) delete process.env.BETA_VIP_EMAILS;
+    else process.env.BETA_VIP_EMAILS = old;
+  }
+});
 
 const DAY_MS = 86_400_000;
 const pass = (amountTotal, daysAgo) => ({

@@ -5,12 +5,85 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
+import { PLAN_META } from "@/lib/billing-policy";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppShell } from "@/components/app-shell";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Primal Directive";
+const PRODUCTION_ORIGIN = "https://primal-directive-loose-ends-co.vercel.app";
+const CORRIDOR_STATES = "WV, PA, OH, KY, VA, DC, TN, NC, IN, IL";
+
+const usd = (plan: keyof typeof PLAN_META) =>
+  (PLAN_META[plan].unitAmountCents / 100).toString();
+
+const SOFTWARE_APPLICATION_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: APP_NAME,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  url: PRODUCTION_ORIGIN,
+  description:
+    "Autonomous Band OS for independent musicians: booking intelligence, settlement and merch leak auditing, 10-state corridor routing, and approval-gated outreach.",
+  offers: [
+    { "@type": "Offer", name: PLAN_META.weekend_pass.title, price: usd("weekend_pass"), priceCurrency: "USD" },
+    { "@type": "Offer", name: PLAN_META.audit_pass.title, price: usd("audit_pass"), priceCurrency: "USD" },
+    { "@type": "Offer", name: PLAN_META.tour_pro.title, price: usd("tour_pro"), priceCurrency: "USD" },
+    { "@type": "Offer", name: PLAN_META.roster_command.title, price: usd("roster_command"), priceCurrency: "USD" },
+    { "@type": "Offer", name: PLAN_META.off_season_vault.title, price: usd("off_season_vault"), priceCurrency: "USD" },
+  ],
+};
+
+const FAQ_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "What is Primal Directive?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Primal Directive is an Autonomous Band OS for independent musicians: booking intelligence, venue CRM, show and tour economics, merch inventory, settlement leak auditing, and human-approved outreach.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How much does Primal Directive cost?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `Weekend / Short-Run Pass $${usd("weekend_pass")} (up to 5 shows, 21 days), Full Tour Audit Pass $${usd("audit_pass")} (up to 20 shows, 60 days), Tour Manager & Venue Pro $${usd("tour_pro")}/mo, Roster & Agency Command $${usd("roster_command")}/mo, and an Off-Season Vault retention tier at $${usd("off_season_vault")}/mo.`,
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Which states does the touring corridor cover?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `The 10-state corridor covers ${CORRIDOR_STATES}, with detour-mile, fuel, and avails gap scoring.`,
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What does the settlement leak auditor check?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Eight deterministic rules across deal formula shortfalls, over-cap promoter expenses, ticket-tier box-office mismatches, unapproved facility or card fees, PRO royalty over-deductions, uncredited advance deposits, unverified withholding, and Square merch split variances.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Does Primal Directive send emails automatically?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. Outreach is approval-gated and every message requires explicit human review before sending.",
+      },
+    },
+  ],
+};
+
+const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 export const Route = createRootRoute({
   head: () => ({
@@ -43,6 +116,10 @@ export const Route = createRootRoute({
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@600;700;800&display=swap",
       },
+    ],
+    scripts: [
+      { type: "application/ld+json", children: jsonLd(SOFTWARE_APPLICATION_LD) },
+      { type: "application/ld+json", children: jsonLd(FAQ_LD) },
     ],
   }),
   component: () => (

@@ -1,0 +1,26 @@
+# Primal Directive
+
+> Primal Directive is an Autonomous Band OS for independent musicians and working bands: booking intelligence, venue and contact CRM, show and tour economics, merch inventory, settlement leak auditing, and approval-gated outreach. Deterministic math, human-reviewed sending.
+
+## Product
+
+- 8-rule deterministic settlement and merch leak auditor for guarantee, versus-gross, versus-net, split-point, and door-split deals.
+- Square Item Sales CSV reconciliation against contracted venue merch cuts, with promoter reconciliation memos.
+- 10-state U.S. touring corridor intelligence: WV, PA, OH, KY, VA, DC, TN, NC, IN, IL (detour miles, fuel, avails, dark-night gaps).
+- Road day sheets, tour routing, merch POS, and per-account PostgreSQL-backed workspaces.
+- Outreach is approval-gated and never auto-sent.
+
+## Pricing
+
+- Weekend / Short-Run Pass: $49 one-time, up to 5 shows, 21-day window.
+- Full Tour Audit Pass: $299 one-time, up to 20 shows, 60-day window.
+- Tour Manager & Venue Pro: $199/month.
+- Roster & Agency Command: $599/month, up to 10 represented acts with zero per-seat tax.
+- Off-Season Vault: $19/month retention tier (keeps workspace data between tours; not full access).
+
+## Key pages
+
+- /check: free public settlement and merch leak check.
+- /compare: flat-pass pricing versus typical per-seat touring tools.
+- /pricing: current plans.
+- /day-sheet: printable road day sheet.
