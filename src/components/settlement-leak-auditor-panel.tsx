@@ -226,6 +226,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Guarantee ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={guarantee}
             onChange={(e) => setGuarantee(e.target.value)}
@@ -235,6 +236,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Artist split (%)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             max={100}
             value={artistSplitPct}
@@ -245,6 +247,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>House nut cap ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={houseNutCap}
             onChange={(e) => setHouseNutCap(e.target.value)}
@@ -254,6 +257,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Sound/lights cap ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={soundLightsCap}
             onChange={(e) => setSoundLightsCap(e.target.value)}
@@ -263,6 +267,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Deposit received ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={advanceDepositPaid}
             onChange={(e) => setAdvanceDepositPaid(e.target.value)}
@@ -275,6 +280,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Sheet gross box ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             placeholder="4200"
             value={grossBoxOffice}
@@ -285,6 +291,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Sales tax ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={salesTaxDeducted}
             onChange={(e) => setSalesTaxDeducted(e.target.value)}
@@ -294,6 +301,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Walkout paid ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             placeholder="1400"
             value={settledWalkoutPaid}
@@ -304,6 +312,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>House nut charged ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={houseNutDeducted}
             onChange={(e) => setHouseNutDeducted(e.target.value)}
@@ -313,6 +322,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Sound/lights charged ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={soundLightsDeducted}
             onChange={(e) => setSoundLightsDeducted(e.target.value)}
@@ -322,6 +332,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Facility + CC fees ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={facilityFeesDeducted}
             onChange={(e) => {
@@ -334,6 +345,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>PRO / ASCAP-BMI ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={proRoyaltyDeducted}
             onChange={(e) => setProRoyaltyDeducted(e.target.value)}
@@ -343,6 +355,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Withholding ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={withholdingDeducted}
             onChange={(e) => setWithholdingDeducted(e.target.value)}
@@ -352,6 +365,7 @@ export function SettlementLeakAuditorPanel(props: {
           <span>Deposit deducted ($)</span>
           <Input
             type="number"
+            step="any"
             min={0}
             value={depositCreditedOnSheet}
             onChange={(e) => setDepositCreditedOnSheet(e.target.value)}
@@ -365,6 +379,7 @@ export function SettlementLeakAuditorPanel(props: {
             <span>Soft-goods cut (%)</span>
             <Input
               type="number"
+              step="any"
               min={0}
               max={50}
               value={venueSoftGoodsPct}
@@ -375,6 +390,7 @@ export function SettlementLeakAuditorPanel(props: {
             <span>Vinyl/CD cut (%)</span>
             <Input
               type="number"
+              step="any"
               min={0}
               max={50}
               value={venueRecordedMediaPct}
@@ -385,6 +401,7 @@ export function SettlementLeakAuditorPanel(props: {
             <span>Venue cut taken ($)</span>
             <Input
               type="number"
+              step="any"
               min={0}
               value={venueMerchCutCharged}
               onChange={(e) => setVenueMerchCutCharged(e.target.value)}
@@ -394,6 +411,7 @@ export function SettlementLeakAuditorPanel(props: {
             <span>Seller fee taken ($)</span>
             <Input
               type="number"
+              step="any"
               min={0}
               value={venueSellerFeeCharged}
               onChange={(e) => setVenueSellerFeeCharged(e.target.value)}
