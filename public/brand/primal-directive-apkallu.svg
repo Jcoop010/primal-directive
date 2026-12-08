@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Primal Directive — Winged P-D Apkallu</title>
+  <!-- Apkallu sage wings framing a P/D ligature. Palette only:
+       Deep Navy #0A1628, Burnt Orange #EA580C, Signal Green #16A34A. -->
+  <g>
+    <!-- Left wing -->
+    <polygon points="4,20 25,28 25,31 4,25" fill="#16A34A"/>
+    <polygon points="3,28 25,32 25,35 3,33" fill="#0A1628"/>
+    <polygon points="6,35 25,36 25,39 6,41" fill="#EA580C"/>
+    <!-- Right wing -->
+    <polygon points="60,20 39,28 39,31 60,25" fill="#16A34A"/>
+    <polygon points="61,28 39,32 39,35 61,33" fill="#0A1628"/>
+    <polygon points="58,35 39,36 39,39 58,41" fill="#EA580C"/>
+    <!-- Crown of the sage -->
+    <polygon points="32,4 37,13 27,13" fill="#0A1628"/>
+    <!-- D: shared stem and full bowl -->
+    <path d="M27 16 H31 a11 16 0 0 1 0 32 H27" fill="none" stroke="#16A34A" stroke-width="3.5"/>
+    <!-- P: stem and upper bowl -->
+    <path d="M27 16 V48" fill="none" stroke="#EA580C" stroke-width="3.5"/>
+    <path d="M27 16 H34 a7 7 0 0 1 0 14 H27" fill="none" stroke="#EA580C" stroke-width="3.5"/>
+    <!-- Eye of the mark -->
+    <circle cx="33.5" cy="23" r="1.8" fill="#0A1628"/>
+  </g>
+</svg>

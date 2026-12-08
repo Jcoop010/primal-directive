@@ -91,13 +91,42 @@ export function isBetaVipEmail(email: string | null | undefined): boolean {
 }
 
 /**
- * Full access is a paid plan/pass, or a friends-beta VIP email. The VIP
- * allowlist keeps designated friends on full free access even after
- * BILLING_ENABLED is turned on for public customers.
+ * Full access is a paid plan/pass, a friends-beta VIP email, or an account
+ * marked VIP by a redeemed invite (`user.is_vip`). The allowlists keep
+ * designated friends on full free access even after BILLING_ENABLED is
+ * turned on for public customers.
  */
-export function hasFullAccess(plan: string, email?: string | null): boolean {
-  if (isBetaVipEmail(email)) return true;
+export function hasFullAccess(
+  plan: string,
+  email?: string | null,
+  isVip = false,
+): boolean {
+  if (isVip || isBetaVipEmail(email)) return true;
   return (FULL_ACCESS_PLANS as readonly string[]).includes(plan);
+}
+
+/** Normalize a shared invite code: trimmed and case-insensitive. */
+export function normalizeInviteCode(raw: string | null | undefined): string {
+  return (raw ?? "").trim().toUpperCase();
+}
+
+/**
+ * Compare a submitted invite code with the configured BETA_INVITE_CODE.
+ * Length-independent early exit plus an accumulating XOR keeps the
+ * comparison from returning early on the first mismatching character.
+ */
+export function isValidBetaInviteCode(
+  input: string | null | undefined,
+  expected: string | undefined,
+): boolean {
+  const candidate = normalizeInviteCode(input);
+  const target = normalizeInviteCode(expected);
+  if (!candidate || !target || candidate.length !== target.length) return false;
+  let diff = 0;
+  for (let i = 0; i < candidate.length; i += 1) {
+    diff |= candidate.charCodeAt(i) ^ target.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 type SubscriptionRow = { plan: string; status: string; period_end: string | Date | null };
