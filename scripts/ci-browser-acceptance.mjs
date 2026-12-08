@@ -58,7 +58,7 @@ async function state() {
 
 try {
   // Public funnel pages must render fully without authentication.
-  for (const route of ["/check", "/compare"]) {
+  for (const route of ["/check", "/compare", "/join/NOT-A-REAL-CODE"]) {
     await ready(route);
     assert.ok(
       (await page.locator("main").innerText()).trim().length > 40,

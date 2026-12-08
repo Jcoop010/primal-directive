@@ -8,7 +8,7 @@ const compiled = ts.transpile(
   readFileSync(new URL("../src/lib/billing-policy.ts", import.meta.url), "utf8"),
   { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 );
-const { CHECKOUT_PLANS, entitledPlan, hasFullAccess, isBetaVipEmail, parseBetaVipEmails, PLAN_META } =
+const { CHECKOUT_PLANS, entitledPlan, hasFullAccess, isBetaVipEmail, isValidBetaInviteCode, normalizeInviteCode, parseBetaVipEmails, PLAN_META } =
   await import("data:text/javascript;base64," + Buffer.from(compiled).toString("base64"));
 
 test("BETA_VIP_EMAILS grants friends full access when billing is enabled", () => {
@@ -37,6 +37,20 @@ test("BETA_VIP_EMAILS grants friends full access when billing is enabled", () =>
     if (old === undefined) delete process.env.BETA_VIP_EMAILS;
     else process.env.BETA_VIP_EMAILS = old;
   }
+});
+
+test("invite codes normalize and compare against BETA_INVITE_CODE", () => {
+  assert.equal(normalizeInviteCode("  corridor-2026 "), "CORRIDOR-2026");
+  assert.equal(normalizeInviteCode(undefined), "");
+  assert.equal(isValidBetaInviteCode(" corridor-2026 ", "CORRIDOR-2026"), true);
+  assert.equal(isValidBetaInviteCode("corridor-2025", "CORRIDOR-2026"), false);
+  assert.equal(isValidBetaInviteCode("corridor", "CORRIDOR-2026"), false);
+  assert.equal(isValidBetaInviteCode("", "CORRIDOR-2026"), false);
+  assert.equal(isValidBetaInviteCode("any-code", undefined), false);
+  // A redeemed invite marks the account VIP, which grants full access.
+  assert.equal(hasFullAccess("free", "stranger@example.com", true), true);
+  assert.equal(hasFullAccess("off_season_vault", "stranger@example.com", true), true);
+  assert.equal(hasFullAccess("free", "stranger@example.com", false), false);
 });
 
 const DAY_MS = 86_400_000;

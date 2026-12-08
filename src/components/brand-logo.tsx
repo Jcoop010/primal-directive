@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-export type BrandLogoVariant = "mark" | "horizontal" | "stacked" | "mono";
+export type BrandLogoVariant = "mark" | "horizontal" | "stacked" | "mono" | "apkallu";
 
 /**
  * Primal Directive brand mark — "Deadhead Cut / Corridor Lock":
@@ -25,6 +25,41 @@ export function BrandLogo({
   const mono = variant === "mono";
   const cut = mono ? structure : "#EA580C";
   const bolt = mono ? undefined : tone === "light" ? "#FFFFFF" : "#0A1628";
+
+  // Winged P-D Apkallu: fixed three-color mark (navy/orange/green, zero white)
+  // so it reads identically on light and dark surfaces.
+  if (variant === "apkallu") {
+    return (
+      <svg
+        viewBox="0 0 64 64"
+        role="img"
+        aria-label="Primal Directive"
+        className={className ?? "size-10 shrink-0"}
+      >
+        <polygon points="4,20 25,28 25,31 4,25" fill="#16A34A" />
+        <polygon points="3,28 25,32 25,35 3,33" fill="#0A1628" />
+        <polygon points="6,35 25,36 25,39 6,41" fill="#EA580C" />
+        <polygon points="60,20 39,28 39,31 60,25" fill="#16A34A" />
+        <polygon points="61,28 39,32 39,35 61,33" fill="#0A1628" />
+        <polygon points="58,35 39,36 39,39 58,41" fill="#EA580C" />
+        <polygon points="32,4 37,13 27,13" fill="#0A1628" />
+        <path
+          d="M27 16 H31 a11 16 0 0 1 0 32 H27"
+          fill="none"
+          stroke="#16A34A"
+          strokeWidth="3.5"
+        />
+        <path d="M27 16 V48" fill="none" stroke="#EA580C" strokeWidth="3.5" />
+        <path
+          d="M27 16 H34 a7 7 0 0 1 0 14 H27"
+          fill="none"
+          stroke="#EA580C"
+          strokeWidth="3.5"
+        />
+        <circle cx="33.5" cy="23" r="1.8" fill="#0A1628" />
+      </svg>
+    );
+  }
 
   const mark = (decorative: boolean, decorativeClassName = "size-9 shrink-0") => (
     <svg

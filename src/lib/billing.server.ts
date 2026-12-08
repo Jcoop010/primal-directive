@@ -167,13 +167,17 @@ export async function requirePaid(userId: string, rosterOnly = false) {
   if (!billingConfiguration().enabled) return;
   const state = await subscriptionState(userId);
   const sql = await getSql();
-  const rows = await sql.query<{ email: string }>('select email from "user" where id=$1', [userId]);
+  const rows = await sql.query<{ email: string; is_vip: boolean }>(
+    'select email, is_vip from "user" where id=$1',
+    [userId],
+  );
   const email = rows[0]?.email ?? null;
-  const vip = isBetaVipEmail(email);
+  const vip = Boolean(rows[0]?.is_vip) || isBetaVipEmail(email);
   // Off-Season Vault is retention-only: it preserves an account between
   // tours without granting full settlement-audit access. Friends-beta VIPs
-  // (BETA_VIP_EMAILS) keep full free access even when billing is enabled.
-  if (!hasFullAccess(state.plan, email) || (rosterOnly && state.plan !== "roster_command" && !vip)) {
+  // (BETA_VIP_EMAILS or a redeemed BETA_INVITE_CODE) keep full free access
+  // even when billing is enabled.
+  if (!hasFullAccess(state.plan, email, vip) || (rosterOnly && state.plan !== "roster_command" && !vip)) {
     throw new Error(
       rosterOnly
         ? "Roster & Agency Command subscription required"

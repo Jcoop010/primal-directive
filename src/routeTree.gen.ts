@@ -30,6 +30,7 @@ import { Route as SignalsRouteImport } from './routes/signals'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TourRouteImport } from './routes/tour'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as JoinCodeRouteImport } from './routes/join.$code'
 import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiIntakeAgentSignalRouteImport } from './routes/api.intake.agent-signal'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api.stripe.webhook'
@@ -139,6 +140,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JoinCodeRoute = JoinCodeRouteImport.update({
+  id: '/join/$code',
+  path: '/join/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof TasksRoute
   '/tour': typeof TourRoute
   '/api/health': typeof ApiHealthRoute
+  '/join/$code': typeof JoinCodeRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/intake/agent-signal': typeof ApiIntakeAgentSignalRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/tasks': typeof TasksRoute
   '/tour': typeof TourRoute
   '/api/health': typeof ApiHealthRoute
+  '/join/$code': typeof JoinCodeRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/intake/agent-signal': typeof ApiIntakeAgentSignalRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/tasks': typeof TasksRoute
   '/tour': typeof TourRoute
   '/api/health': typeof ApiHealthRoute
+  '/join/$code': typeof JoinCodeRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/intake/agent-signal': typeof ApiIntakeAgentSignalRoute
   '/api/stripe/webhook': typeof ApiStripeWebhookRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/tour'
     | '/api/health'
+    | '/join/$code'
     | '/api/auth/$'
     | '/api/intake/agent-signal'
     | '/api/stripe/webhook'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/tour'
     | '/api/health'
+    | '/join/$code'
     | '/api/auth/$'
     | '/api/intake/agent-signal'
     | '/api/stripe/webhook'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/tour'
     | '/api/health'
+    | '/join/$code'
     | '/api/auth/$'
     | '/api/intake/agent-signal'
     | '/api/stripe/webhook'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   TasksRoute: typeof TasksRoute
   TourRoute: typeof TourRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  JoinCodeRoute: typeof JoinCodeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiIntakeAgentSignalRoute: typeof ApiIntakeAgentSignalRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
@@ -491,6 +504,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/join/$code': {
+      id: '/join/$code'
+      path: '/join/$code'
+      fullPath: '/join/$code'
+      preLoaderRoute: typeof JoinCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -537,6 +557,7 @@ const rootRouteChildren: RootRouteChildren = {
   TasksRoute: TasksRoute,
   TourRoute: TourRoute,
   ApiHealthRoute: ApiHealthRoute,
+  JoinCodeRoute: JoinCodeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiIntakeAgentSignalRoute: ApiIntakeAgentSignalRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,

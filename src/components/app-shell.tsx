@@ -25,6 +25,7 @@ import {
   ProfileDrawer,
 } from "@/components/forms";
 import { BrandLogo } from "@/components/brand-logo";
+import { redeemBetaInvite } from "@/lib/beta-invite";
 import { DurableSync } from "@/components/durable-sync";
 import { SignInButtons, SignInGate, UserButton } from "@/lib/auth/gates";
 import { todayLabel } from "@/lib/format";
@@ -72,7 +73,7 @@ function SignInScreen() {
     <div className="grid min-h-dvh place-items-center px-5 py-10">
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card">
         <div className="mb-5 flex justify-center">
-          <BrandLogo variant="stacked" className="text-fg" />
+          <BrandLogo variant="apkallu" className="size-14" />
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">
           Your command center.
@@ -118,6 +119,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
+  // Self-serve invite: `?invite=CODE` stores the HTTP-only invite cookie via a
+  // server fn, then the query param is stripped so it never lingers in the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("invite");
+    if (!code) return;
+    params.delete("invite");
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+    );
+    void redeemBetaInvite({ data: { code } }).catch(() => {});
+  }, []);
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -184,7 +200,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     else setComposer({ commandOpen: true });
   }
 
-  if (["/demo", "/pricing", "/help", "/legal", "/check", "/compare"].includes(pathname)) return <>{children}</>;
+  const isPublicPath =
+    ["/demo", "/pricing", "/help", "/legal", "/check", "/compare"].includes(pathname) ||
+    pathname.startsWith("/join/");
+  if (isPublicPath) return <>{children}</>;
 
   return (
     <SignInGate fallback={<SignInScreen />}>

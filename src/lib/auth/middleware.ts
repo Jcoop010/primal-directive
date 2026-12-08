@@ -43,5 +43,13 @@ export const authMiddleware = createMiddleware({ type: "function" })
     // Reject scripted cross-site/sibling requests before touching per-user data.
     assertSameSiteRequest();
     const userId = await requireUserId(context.bearerToken);
+    // Self-serve VIP invite: a valid HTTP-only invite cookie marks the
+    // account VIP on its first authenticated call. Never blocks the request.
+    try {
+      const { redeemInviteForSession } = await import("../beta-invite.server");
+      await redeemInviteForSession(userId);
+    } catch (error) {
+      console.error("[beta-invite] could not redeem invite cookie", error);
+    }
     return next({ context: { userId } });
   });
