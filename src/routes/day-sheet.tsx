@@ -17,6 +17,7 @@ import {
   Wifi,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BrandLogo } from "@/components/brand-logo";
 import { Card } from "@/components/ui/card";
 import {
   buildBandCallSheetText,
@@ -267,7 +268,12 @@ function RoadDaySheetPage() {
       >
         {/* Header */}
         <header className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-start sm:justify-between print:border-neutral-300">
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-start gap-3">
+            <BrandLogo
+              variant="mark"
+              className="size-10 shrink-0 text-fg print:text-[#0A1628]"
+            />
+            <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E25822] print:text-neutral-700">
               Road Day Sheet {profile.artistName ? `· ${profile.artistName}` : ""}
             </div>
@@ -291,6 +297,7 @@ function RoadDaySheetPage() {
                   <span className="font-semibold text-info print:text-black">{gig.runLabel}</span>
                 </>
               ) : null}
+            </div>
             </div>
           </div>
 

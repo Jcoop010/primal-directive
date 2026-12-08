@@ -26,6 +26,10 @@ export const startCheckout = createServerFn({ method: "POST" })
     if (!billingConfiguration().enabled) {
       throw new Error("Checkout is not yet available. No payment was taken.");
     }
+    // Resolve the configured Stripe Price before any Stripe call so a
+    // missing price env var fails safely here — no customer, no session,
+    // and no charge is ever created against an unconfigured plan.
+    const priceId = priceFor(data.plan);
     const meta = PLAN_META[data.plan];
     const stripe = stripeClient();
     const sql = await getSql();
@@ -58,7 +62,7 @@ export const startCheckout = createServerFn({ method: "POST" })
       if (!rows.length) throw new Error("Billing environment mismatch");
     }
 
-    const price = await stripe.prices.retrieve(priceFor(data.plan));
+    const price = await stripe.prices.retrieve(priceId);
     const recurringValid =
       meta.mode === "payment"
         ? price.recurring === null

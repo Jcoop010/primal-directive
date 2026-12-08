@@ -24,15 +24,17 @@ const source = readFileSync(new URL("../src/lib/billing.server.ts", import.meta.
   )
   .replace('from "./billing-policy"', `from "${policy}"`);
 
-const { applyStripeEvent, subscriptionState } = await import(compile(source));
+const { applyStripeEvent, priceFor, subscriptionState } = await import(compile(source));
 
 test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_command atomically and idempotently", async () => {
   const db = new PGlite();
   const old = { ...process.env };
   process.env.STRIPE_SECRET_KEY = "sk_test_fixture";
+  process.env.STRIPE_TEST_WEEKEND_PASS_PRICE_ID = "price_test_weekend_pass";
   process.env.STRIPE_TEST_AUDIT_PASS_PRICE_ID = "price_test_audit_pass";
   process.env.STRIPE_TEST_TOUR_PRO_PRICE_ID = "price_test_tour_pro";
   process.env.STRIPE_TEST_ROSTER_COMMAND_PRICE_ID = "price_test_roster_command";
+  process.env.STRIPE_TEST_OFF_SEASON_VAULT_PRICE_ID = "price_test_off_season_vault";
   const sqlFor = (client) => ({
     query: async (text, params = []) => (await client.query(text, params)).rows,
     transaction: (work) => db.transaction((tx) => work(sqlFor(tx))),
@@ -45,6 +47,12 @@ test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_co
     await db.exec(
       readFileSync(
         new URL("../migrations/0018_settlement_auditor_corridor_billing.sql", import.meta.url),
+        "utf8",
+      ),
+    );
+    await db.exec(
+      readFileSync(
+        new URL("../migrations/0019_off_season_vault_plan.sql", import.meta.url),
         "utf8",
       ),
     );
@@ -62,8 +70,8 @@ test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_co
         retrieve: async () => {
           calls++;
           return {
-            id: "sub_a",
-            customer: actualCustomer,
+            id: price === "price_test_off_season_vault" ? "sub_b_vault" : "sub_a",
+            customer: price === "price_test_off_season_vault" ? "cus_b" : actualCustomer,
             status,
             cancel_at_period_end: false,
             items: {
@@ -76,14 +84,25 @@ test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_co
       },
       checkout: {
         sessions: {
-          retrieve: async (id) => ({
-            id,
-            customer: sessionCustomer,
-            payment_status: "paid",
-            payment_intent: "pi_audit_1",
-            amount_total: 29900,
-            line_items: { data: [{ price: { id: "price_test_audit_pass" } }] },
-          }),
+          retrieve: async (id) => {
+            const weekend = String(id).includes("weekend");
+            return {
+              id,
+              customer: sessionCustomer,
+              payment_status: "paid",
+              payment_intent: weekend ? "pi_weekend_1" : "pi_audit_1",
+              amount_total: weekend ? 4900 : 29900,
+              line_items: {
+                data: [
+                  {
+                    price: {
+                      id: weekend ? "price_test_weekend_pass" : "price_test_audit_pass",
+                    },
+                  },
+                ],
+              },
+            };
+          },
         },
       },
     };
@@ -150,9 +169,83 @@ test("billing webhook reconciliation handles audit_pass, tour_pro, and roster_co
       () => applyStripeEvent({ ...event("evt_live"), livemode: true }, provider),
       /environment mismatch/,
     );
+
+    // One-time $49 weekend_pass checkout for artist-b
+    await applyStripeEvent(
+      {
+        id: "evt_weekend_1",
+        type: "checkout.session.completed",
+        livemode: false,
+        created: 20,
+        data: { object: { id: "cs_weekend_1", mode: "payment", customer: "cus_b" } },
+      },
+      provider,
+    );
+    const weekendRows = (
+      await db.query(
+        "select amount_total,price_id from pd_audit_passes where checkout_session_id='cs_weekend_1'",
+      )
+    ).rows;
+    assert.equal(weekendRows.length, 1);
+    assert.equal(weekendRows[0].amount_total, 4900);
+    assert.equal(weekendRows[0].price_id, "price_test_weekend_pass");
+
+    // $19/mo Off-Season Vault subscription for artist-b (retention tier)
+    price = "price_test_off_season_vault";
+    await applyStripeEvent(
+      {
+        id: "evt_vault_1",
+        type: "customer.subscription.updated",
+        livemode: false,
+        created: 21,
+        data: { object: { id: "sub_b_vault", customer: "cus_b" } },
+      },
+      provider,
+    );
+    const vaultRows = (
+      await db.query("select plan from pd_subscriptions where subscription_id='sub_b_vault'")
+    ).rows;
+    assert.equal(vaultRows.length, 1);
+    assert.equal(vaultRows[0].plan, "off_season_vault");
   } finally {
     delete globalThis.__pdBillingSql;
     process.env = old;
     await db.close();
+  }
+});
+
+test("priceFor fails safely when Stripe price env vars are missing (no fallback Price ids)", () => {
+  const old = { ...process.env };
+  try {
+    process.env.STRIPE_SECRET_KEY = "sk_test_fixture";
+    for (const name of [
+      "STRIPE_TEST_WEEKEND_PASS_PRICE_ID",
+      "STRIPE_TEST_AUDIT_PASS_PRICE_ID",
+      "STRIPE_TEST_TOUR_PRO_PRICE_ID",
+      "STRIPE_TEST_ROSTER_COMMAND_PRICE_ID",
+      "STRIPE_TEST_OFF_SEASON_VAULT_PRICE_ID",
+      "STRIPE_LIVE_WEEKEND_PASS_PRICE_ID",
+      "STRIPE_LIVE_AUDIT_PASS_PRICE_ID",
+      "STRIPE_LIVE_TOUR_PRO_PRICE_ID",
+      "STRIPE_LIVE_ROSTER_COMMAND_PRICE_ID",
+      "STRIPE_LIVE_OFF_SEASON_VAULT_PRICE_ID",
+    ]) {
+      delete process.env[name];
+    }
+    assert.throws(() => priceFor("weekend_pass"), /not configured\. No payment was taken/);
+    assert.throws(() => priceFor("off_season_vault"), /not configured\. No payment was taken/);
+    assert.throws(() => priceFor("audit_pass"), /not configured\. No payment was taken/);
+
+    // Whitespace-trimmed configured values resolve normally.
+    process.env.STRIPE_TEST_WEEKEND_PASS_PRICE_ID = "  price_test_weekend_pass  ";
+    assert.equal(priceFor("weekend_pass"), "price_test_weekend_pass");
+
+    // Live mode has no placeholder fallback either.
+    process.env.STRIPE_SECRET_KEY = "sk_live_fixture";
+    assert.throws(() => priceFor("weekend_pass"), /live price \(STRIPE_LIVE_WEEKEND_PASS_PRICE_ID\)/);
+    process.env.STRIPE_LIVE_WEEKEND_PASS_PRICE_ID = "price_live_weekend_pass";
+    assert.equal(priceFor("weekend_pass"), "price_live_weekend_pass");
+  } finally {
+    process.env = old;
   }
 });
