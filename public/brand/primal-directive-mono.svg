@@ -1,16 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
-  <title>Primal Directive — Winged PD Truss (mono)</title>
-  <!-- One-color reproduction for single-ink print and engraving. -->
-  <polygon points="2,14 17,22 2,30" fill="#F8FAFC"/>
-  <polygon points="2,30 17,22 17,38" fill="#F8FAFC"/>
-  <polygon points="2,34 17,42 2,50" fill="#F8FAFC"/>
-  <polygon points="62,14 47,22 62,30" fill="#F8FAFC"/>
-  <polygon points="62,30 47,22 47,38" fill="#F8FAFC"/>
-  <polygon points="62,34 47,42 62,50" fill="#F8FAFC"/>
-  <path d="M19 18 H25 A4 4 0 0 1 25 26 H22 V46 H19 Z" fill="#F8FAFC"/>
-  <path d="M35 18 A10 14 0 0 1 35 46 Z" fill="#F8FAFC"/>
-  <rect x="31" y="10" width="2" height="44" fill="#F8FAFC"/>
-  <polygon points="32,2 36,7 32,12 28,7" fill="#F8FAFC"/>
-  <polygon points="32,26 37,32 32,38 27,32" fill="#F8FAFC"/>
-  <polygon points="32,52 36,57 32,62 28,57" fill="#F8FAFC"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img">
+  <title>Primal Directive — Winged PD synapse emblem (mono)</title>
+  <!-- One-color reproduction (#F8FAFC) for single-ink print and engraving. -->
+  <g fill="none" stroke="#F8FAFC" stroke-width="10">
+    <path d="M308 332 L512 268 L716 332"/>
+    <path d="M332 378 L512 314 L692 378"/>
+    <path d="M300 662 L512 868 L724 662"/>
+    <path d="M338 632 L512 826 L686 632"/>
+  </g>
+  <g fill="#F8FAFC">
+    <polygon points="80,205 335,320 335,385 80,270"/>
+    <polygon points="130,355 335,398 335,455 130,415"/>
+    <polygon points="180,460 335,458 335,510 180,488"/>
+    <polygon points="944,205 689,320 689,385 944,270"/>
+    <polygon points="894,355 689,398 689,455 894,415"/>
+    <polygon points="844,460 689,458 689,510 844,488"/>
+    <path d="M308 322 H408 L472 388 V464 L408 522 H374 V655 H308 Z"/>
+    <path d="M554 322 H644 L732 402 V568 L644 655 H554 Z"/>
+    <rect x="506" y="272" width="12" height="470"/>
+    <polygon points="512,165 542,258 526,330 498,330 482,258"/>
+    <polygon points="512,466 544,502 512,538 480,502"/>
+    <polygon points="512,860 542,760 526,692 498,692 482,760"/>
+  </g>
 </svg>
