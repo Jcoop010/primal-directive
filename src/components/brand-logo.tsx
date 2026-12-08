@@ -12,13 +12,13 @@ export const BRAND_COLORS = {
 
 /**
  * Winged PD truss sigil:
- * - bilaterally symmetrical wing trusses with alternating navy/accent triangles
- * - a "P" and "D" structural letterform flanking the center
+ * - bilaterally symmetrical layered wing feathers with orange truss triangles
+ * - angular "P" and "D" structural letterforms outlined in crisp highlights
  * - a central vertical settlement needle with top, center, and bottom diamond
  *   terminals
  *
- * `mono` collapses the mark to `currentColor` for one-color print and favicons;
- * otherwise the exact brand palette is used.
+ * `mono` collapses the mark to `currentColor` for one-color print; otherwise
+ * the exact brand palette is used.
  */
 export function TrussMark({
   className,
@@ -32,38 +32,66 @@ export function TrussMark({
   const structure = mono ? "currentColor" : BRAND_COLORS.structure;
   const accent = mono ? "currentColor" : BRAND_COLORS.accent;
   const highlight = mono ? "currentColor" : BRAND_COLORS.highlight;
+  const hole = mono ? "none" : BRAND_COLORS.ground;
+
+  const wing = (
+    <g>
+      <polygon points="85,235 335,322 335,388 85,265" fill={structure} stroke={highlight} strokeWidth="10" />
+      <path d="M105 288 L335 352" stroke={highlight} strokeWidth="7" fill="none" />
+      <polygon points="130,378 335,398 335,452 130,408" fill={structure} stroke={highlight} strokeWidth="10" />
+      <path d="M150 412 L335 428" stroke={highlight} strokeWidth="6" fill="none" />
+      <polygon points="180,460 335,455 335,505 180,485" fill={structure} stroke={highlight} strokeWidth="10" />
+      <polygon points="125,262 190,282 130,300" fill={accent} />
+      <polygon points="205,292 262,312 210,326" fill={accent} />
+      <polygon points="275,320 325,338 280,348" fill={accent} />
+      <polygon points="160,392 215,402 165,414" fill={accent} />
+      <polygon points="230,410 280,420 235,430" fill={accent} />
+      <polygon points="205,468 260,470 210,482" fill={accent} />
+    </g>
+  );
+
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 1024 1024"
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       className={className}
     >
-      {/* Mirrored wing trusses */}
-      <polygon points="2,14 17,22 2,30" fill={structure} />
-      <polygon points="2,30 17,22 17,38" fill={accent} />
-      <polygon points="2,34 17,42 2,50" fill={structure} />
-      <polygon points="62,14 47,22 62,30" fill={structure} />
-      <polygon points="62,30 47,22 47,38" fill={accent} />
-      <polygon points="62,34 47,42 62,50" fill={structure} />
-      {/* Crisp structural edges */}
-      <g fill="none" stroke={highlight} strokeWidth="0.75">
-        <path d="M2 14 L17 22 L2 30" />
-        <path d="M2 34 L17 42 L2 50" />
-        <path d="M62 14 L47 22 L62 30" />
-        <path d="M62 34 L47 42 L62 50" />
+      {/* shield rules behind the crest */}
+      <g fill="none" stroke={highlight} strokeWidth="9">
+        <path d="M300 330 L512 268 L724 330" />
+        <path d="M320 366 L512 306 L704 366" />
+        <path d="M296 660 L512 862 L728 660" />
+        <path d="M336 630 L512 818 L688 630" />
       </g>
-      {/* P and D structural letterforms */}
-      <path d="M19 18 H25 A4 4 0 0 1 25 26 H22 V46 H19 Z" fill={structure} />
-      <path d="M35 18 A10 14 0 0 1 35 46 Z" fill={structure} />
-      {/* Settlement needle */}
-      <rect x="31" y="10" width="2" height="44" fill={accent} />
-      {/* Diamond terminals: top, center, bottom */}
-      <polygon points="32,2 36,7 32,12 28,7" fill={accent} />
-      <polygon points="32,26 37,32 32,38 27,32" fill={accent} />
-      <polygon points="32,52 36,57 32,62 28,57" fill={accent} />
-      {mono ? null : <polygon points="32,29 34.5,32 32,35 29.5,32" fill={highlight} />}
+      {/* mirrored wings */}
+      {wing}
+      <g transform="translate(1024,0) scale(-1,1)">{wing}</g>
+      {/* P */}
+      <path
+        d="M300 320 H400 L465 385 V460 L400 520 H365 V650 H300 Z"
+        fill={structure}
+        stroke={highlight}
+        strokeWidth="14"
+      />
+      <path d="M365 385 H392 L415 410 V440 L392 465 H365 Z" fill={hole} />
+      {/* D */}
+      <path
+        d="M550 320 H640 L730 400 V570 L640 650 H550 Z"
+        fill={structure}
+        stroke={highlight}
+        strokeWidth="14"
+      />
+      <path d="M615 390 H632 L675 430 V540 L632 580 H615 Z" fill={hole} />
+      {/* settlement needle */}
+      <rect x="504" y="270" width="10" height="480" fill={accent} />
+      <polygon points="512,168 542,260 526,330 498,330 482,260" fill={accent} />
+      <polygon points="512,225 522,250 512,275 502,250" fill={hole} />
+      <polygon points="512,462 544,498 512,534 480,498" fill={accent} />
+      <polygon points="512,488 520,498 512,508 504,498" fill={hole} />
+      <polygon points="512,852 542,760 526,690 498,690 482,760" fill={accent} />
+      <polygon points="512,735 522,760 512,785 502,760" fill={hole} />
     </svg>
   );
 }
@@ -85,11 +113,7 @@ export function BrandLogo({
   }
   if (variant === "mono") {
     return (
-      <TrussMark
-        mono
-        label="Primal Directive"
-        className={className ?? "size-10 shrink-0"}
-      />
+      <TrussMark mono label="Primal Directive" className={className ?? "size-10 shrink-0"} />
     );
   }
 
