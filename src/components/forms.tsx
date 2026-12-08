@@ -12,6 +12,7 @@ import {
 } from "@/lib/agent-signal-scoring";
 import { summarizeMerch } from "@/lib/merch-ops";
 import { buildVenueMemory, computeBandSettlementSplits } from "@/lib/tour-intelligence";
+import { SettlementLeakAuditorPanel } from "@/components/settlement-leak-auditor-panel";
 import { suggestedFollowUp, bookingDraft } from "@/lib/booking-workflow";
 import { useMusician } from "@/lib/store";
 import {
@@ -1029,6 +1030,18 @@ function GigForm({
             ) : null}
           </div>
         </div>
+        <SettlementLeakAuditorPanel
+          gigId={initial?.id}
+          artistName={useMusician.getState().profile.artistName}
+          venue={venue}
+          city={city}
+          date={date}
+          contactName={outreachContact || bookingContactName}
+          dealType={dealType}
+          guaranteeEst={Number(guaranteeOrSplitEst) || Number(fee) || 0}
+          actualPayout={Number(actualPayout) || 0}
+          actualMerchGross={Number(actualMerchGross) || 0}
+        />
       </section>
 
       {/* Section 5: Show Advance & Day-of-Show Logistics */}

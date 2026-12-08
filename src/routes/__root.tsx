@@ -21,7 +21,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       { title: APP_NAME },
-      { name: "theme-color", content: "#07090c" },
+      { name: "theme-color", content: "#0A1628" },
       {
         name: "description",
         content:

@@ -245,29 +245,65 @@ export function buildVenueMemory(
 }
 
 const CITY_COORDS: Record<string, readonly [number, number]> = {
+  // West Virginia & Appalachian Hub
+  morgantown: [39.6295, -79.9559],
+  "thomas wv": [39.1487, -79.4981],
+  thomas: [39.1487, -79.4981],
+  huntington: [38.4192, -82.4452],
+  "charleston wv": [38.3498, -81.6326],
+  wheeling: [40.064, -80.7209],
+  shepherdstown: [39.4301, -77.8042],
+  fayetteville: [38.0529, -81.104],
+  // Pennsylvania, Virginia & DC
+  pittsburgh: [40.4406, -79.9959],
+  harrisburg: [40.2732, -76.8867],
+  philadelphia: [39.9526, -75.1652],
+  richmond: [37.5407, -77.436],
+  charlottesville: [38.0293, -78.4767],
+  roanoke: [37.271, -79.9414],
+  "virginia beach": [36.8529, -75.978],
+  norfolk: [36.8508, -76.2859],
+  "washington dc": [38.9072, -77.0369],
+  washington: [38.9072, -77.0369],
+  baltimore: [39.2904, -76.6122],
+  // Ohio, Kentucky, Indiana & Illinois
+  columbus: [39.9612, -82.9988],
+  cleveland: [41.4993, -81.6944],
+  cincinnati: [39.1031, -84.512],
+  akron: [41.0814, -81.519],
+  dayton: [39.7589, -84.1916],
+  louisville: [38.2527, -85.7585],
+  lexington: [38.0406, -84.5037],
+  covington: [39.0837, -84.5086],
+  newport: [39.0914, -84.4958],
+  indianapolis: [39.7684, -86.1581],
+  bloomington: [39.1653, -86.5264],
+  "fort wayne": [41.0793, -85.1394],
+  chicago: [41.8781, -87.6298],
+  champaign: [40.1164, -88.2434],
+  // Tennessee, North Carolina & Southeast
   nashville: [36.1627, -86.7816],
   knoxville: [35.9606, -83.9207],
   chattanooga: [35.0456, -85.3097],
   memphis: [35.1495, -90.049],
   asheville: [35.5951, -82.5515],
   raleigh: [35.7796, -78.6382],
+  durham: [35.994, -78.8986],
   carrboro: [35.9101, -79.0753],
   "chapel hill": [35.9132, -79.0558],
   charlotte: [35.2271, -80.8431],
+  "winston salem": [36.0999, -80.2442],
+  greensboro: [36.0726, -79.792],
+  wilmington: [34.2104, -77.8868],
   sanford: [35.4799, -79.1803],
   atlanta: [33.749, -84.388],
   athens: [33.9519, -83.3576],
   savannah: [32.0809, -81.0912],
-  charleston: [32.7765, -79.9311],
+  "charleston sc": [32.7765, -79.9311],
+  charleston: [38.3498, -81.6326],
   greenville: [34.8526, -82.394],
   birmingham: [33.5186, -86.8104],
-  louisville: [38.2527, -85.7585],
-  lexington: [38.0406, -84.5037],
-  indianapolis: [39.7684, -86.1581],
-  chicago: [41.8781, -87.6298],
-  cincinnati: [39.1031, -84.512],
-  columbus: [39.9612, -82.9988],
-  cleveland: [41.4993, -81.6944],
+  // Wider Midwest, Northeast, South & West
   appleton: [44.2619, -88.4154],
   milwaukee: [43.0389, -87.9065],
   madison: [43.0731, -89.4012],
@@ -275,14 +311,9 @@ const CITY_COORDS: Record<string, readonly [number, number]> = {
   detroit: [42.3314, -83.0458],
   "st louis": [38.627, -90.1994],
   "kansas city": [39.0997, -94.5786],
-  richmond: [37.5407, -77.436],
-  washington: [38.9072, -77.0369],
-  baltimore: [39.2904, -76.6122],
-  philadelphia: [39.9526, -75.1652],
   "new york": [40.7128, -74.006],
   brooklyn: [40.6782, -73.9442],
   boston: [42.3601, -71.0589],
-  pittsburgh: [40.4406, -79.9959],
   "new orleans": [29.9511, -90.0715],
   austin: [30.2672, -97.7431],
   dallas: [32.7767, -96.797],
@@ -532,4 +563,89 @@ export function computeShowDayHudState(
     scheduledCount === 0 ? 0 : Math.round((pastCount / scheduledCount) * 100);
 
   return { nextLabel, countdownText, progressPercent, milestones };
+}
+
+export interface CorridorDetourGapScore {
+  candidateCity: string;
+  directBaselineMiles: number | null;
+  routedTotalMiles: number;
+  detourMiles: number;
+  detourDriveHours: number;
+  detourFuelCost: number;
+  estNetAfterDetourFuel: number | null;
+  hasFatigueLeg: boolean;
+  detourEfficiencyScore: number;
+  summaryChip: string;
+}
+
+/**
+ * Deterministic 10-State Detour-Mile Gap Scorer.
+ * Computes exact incremental detour miles, fuel burn, fatigue risk, and net yield
+ * when inserting `candidateCity` between `prevCity` and `nextCity` (or off a single anchor).
+ */
+export function scoreCorridorDetourGap(input: {
+  candidateCity?: string | null;
+  prevCity?: string | null;
+  nextCity?: string | null;
+  estGrossYield?: number | null;
+  roomAndRoadFixedCost?: number | null;
+  mpg?: number;
+  gasPrice?: number;
+}): CorridorDetourGapScore | null {
+  const candidate = input.candidateCity?.trim() ?? "";
+  if (!candidate || !lookupCityCoords(candidate)) return null;
+
+  const prev = input.prevCity?.trim() ?? "";
+  const next = input.nextCity?.trim() ?? "";
+  const legIn = prev ? estimateTourDriveLeg(prev, candidate, input) : null;
+  const legOut = next ? estimateTourDriveLeg(candidate, next, input) : null;
+  if (!legIn && !legOut) return null;
+
+  const direct = prev && next ? estimateTourDriveLeg(prev, next, input) : null;
+  const routedTotalMiles = (legIn?.miles ?? 0) + (legOut?.miles ?? 0);
+  const directBaselineMiles = direct ? direct.miles : null;
+  const detourMiles =
+    directBaselineMiles !== null
+      ? Math.max(0, routedTotalMiles - directBaselineMiles)
+      : routedTotalMiles;
+
+  const mpg = input.mpg ?? 14;
+  const gasPrice = input.gasPrice ?? 3.6;
+  const detourFuelCost = Math.round((detourMiles / mpg) * gasPrice);
+  const detourDriveHours = round2(detourMiles / 58);
+  const hasFatigueLeg = Boolean(legIn?.isFatigueLeg || legOut?.isFatigueLeg);
+
+  // Efficiency score: 100 at <= 40 detour miles, scales down smoothly with detour distance & fatigue
+  const distancePenalty = Math.min(80, Math.round(detourMiles * 0.22));
+  const fatiguePenalty = hasFatigueLeg ? 14 : 0;
+  const detourEfficiencyScore = Math.max(5, Math.min(100, 100 - distancePenalty - fatiguePenalty));
+
+  const hasGross = typeof input.estGrossYield === "number" && input.estGrossYield > 0;
+  const fixedCost =
+    typeof input.roomAndRoadFixedCost === "number" && input.roomAndRoadFixedCost > 0
+      ? input.roomAndRoadFixedCost
+      : 0;
+  const estNetAfterDetourFuel = hasGross
+    ? round2(input.estGrossYield! - detourFuelCost - fixedCost)
+    : null;
+
+  const prefix = directBaselineMiles !== null ? `+${detourMiles} detour mi` : `${detourMiles} mi leg`;
+  const netPart =
+    estNetAfterDetourFuel !== null
+      ? ` · Net ${estNetAfterDetourFuel >= 0 ? "+" : "-"}$${Math.abs(Math.round(estNetAfterDetourFuel))}`
+      : "";
+  const summaryChip = `${prefix} (-$${detourFuelCost} fuel)${netPart}`;
+
+  return {
+    candidateCity: candidate,
+    directBaselineMiles,
+    routedTotalMiles,
+    detourMiles,
+    detourDriveHours,
+    detourFuelCost,
+    estNetAfterDetourFuel,
+    hasFatigueLeg,
+    detourEfficiencyScore,
+    summaryChip,
+  };
 }

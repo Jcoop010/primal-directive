@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { MetricCard } from "@/components/metric-card";
 import { Card } from "@/components/ui/card";
+import { scoreCorridorDetourGap } from "@/lib/tour-intelligence";
 import {
   applyCorridorPreset,
   clearAnchorsFromFilterState,
@@ -171,11 +172,36 @@ function SignalsInboxPage() {
     () =>
       signals.map((signal) => {
         const gap = computeRoutingGapFit(signal, anchors);
+        let candidateCity = "";
+        if (signal.payloadJson) {
+          try {
+            const parsed = JSON.parse(signal.payloadJson) as { city?: unknown; market?: unknown };
+            if (typeof parsed.city === "string") candidateCity = parsed.city;
+            else if (typeof parsed.market === "string") candidateCity = parsed.market;
+          } catch {
+            // Ignore malformed payload JSON
+          }
+        }
+        if (!candidateCity) {
+          candidateCity = signal.corridor ?? signal.title;
+        }
+        const estGross =
+          (signal.guaranteeOrSplitEst || 0) +
+          (signal.estAttendance || 0) * (signal.merchPerHeadEst || 0);
+        const detour = scoreCorridorDetourGap({
+          candidateCity,
+          prevCity: anchors.prevCity,
+          nextCity: anchors.nextCity,
+          estGrossYield: estGross > 0 ? estGross : null,
+          roomAndRoadFixedCost: signal.roadAndRoomCostEst || 0,
+        });
         return {
           ...signal,
           computedGapScore: gap.gapFitScore,
           computedGapLabel: gap.gapLabel,
           computedGapReason: gap.gapReason,
+          detourSummary: detour?.summaryChip ?? null,
+          detourMiles: detour?.detourMiles ?? null,
           gapFitScore: gap.gapFitScore ?? signal.gapFitScore,
         };
       }),
@@ -659,6 +685,11 @@ function SignalsInboxPage() {
                         )}
                       >
                         Gap {signal.computedGapScore} · {signal.computedGapLabel}
+                      </span>
+                    ) : null}
+                    {signal.detourSummary ? (
+                      <span className="tabular rounded-full border border-info/45 bg-info/12 px-2.5 py-0.5 text-[11px] font-semibold text-info">
+                        {signal.detourSummary}
                       </span>
                     ) : null}
                   </div>

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { authMiddleware } from "./auth/middleware";
 import { getSql } from "./db";
+import { CHECKOUT_PLANS, PLAN_META, type PaidPlan } from "./billing-policy";
 import {
   APP_ORIGIN,
   billingConfiguration,
@@ -10,24 +11,37 @@ import {
   stripeClient,
   subscriptionState,
 } from "./billing.server";
+
 export const billingStatus = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => ({
     ...(await subscriptionState(context.userId)),
     ...billingConfiguration(),
   }));
+
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator(z.object({ plan: z.enum(["pro", "studio"]) }))
+  .validator(z.object({ plan: z.enum(CHECKOUT_PLANS) }))
   .handler(async ({ context, data }) => {
-    if (!billingConfiguration().enabled)
+    if (!billingConfiguration().enabled) {
       throw new Error("Checkout is not yet available. No payment was taken.");
+    }
+    // Resolve the configured Stripe Price before any Stripe call so a
+    // missing price env var fails safely here — no customer, no session,
+    // and no charge is ever created against an unconfigured plan.
+    const priceId = priceFor(data.plan);
+    const meta = PLAN_META[data.plan];
     const stripe = stripeClient();
     const sql = await getSql();
     const state = await subscriptionState(context.userId);
-    // A second subscription must be managed through the existing billing portal.
-    if (state.subscriptions.some((s) => !["canceled", "incomplete_expired"].includes(s.status)))
+
+    if (
+      meta.mode === "subscription" &&
+      state.subscriptions.some((s) => !["canceled", "incomplete_expired"].includes(s.status))
+    ) {
       throw new Error("Manage your existing subscription in Billing instead");
+    }
+
     let rows = await sql.query<{ customer_id: string }>(
       "select customer_id from pd_billing_customers where user_id=$1 and livemode=$2",
       [context.userId, billingConfiguration().live],
@@ -47,51 +61,65 @@ export const startCheckout = createServerFn({ method: "POST" })
       );
       if (!rows.length) throw new Error("Billing environment mismatch");
     }
-    const price = await stripe.prices.retrieve(priceFor(data.plan));
+
+    const price = await stripe.prices.retrieve(priceId);
+    const recurringValid =
+      meta.mode === "payment"
+        ? price.recurring === null
+        : price.recurring?.interval === "month" && price.recurring.interval_count === 1;
+
     if (
       !price.active ||
       price.currency !== "usd" ||
-      price.unit_amount !== (data.plan === "pro" ? 1900 : 3900) ||
-      price.recurring?.interval !== "month" ||
-      price.recurring.interval_count !== 1 ||
+      price.unit_amount !== meta.unitAmountCents ||
+      !recurringValid ||
       price.livemode !== billingConfiguration().live
-    )
-      throw new Error("Subscription price validation failed");
-    // Persist the request key before contacting Stripe so an ambiguous API timeout
-    // resumes the same provider operation, including across deploys and time windows.
+    ) {
+      throw new Error("Plan price validation failed");
+    }
+
     await sql.query(
       "update pd_billing_customers set checkout_request_key=$2,checkout_plan=$3 where user_id=$1 and checkout_request_key is null",
       [context.userId, randomUUID(), data.plan],
     );
+
     return sql.transaction(async (tx) => {
       const [customer] = await tx.query<{
         customer_id: string;
         checkout_request_key: string;
-        checkout_plan: "pro" | "studio";
+        checkout_plan: PaidPlan;
         checkout_session_id: string | null;
       }>(
         "select customer_id,checkout_request_key,checkout_plan,checkout_session_id from pd_billing_customers where user_id=$1 and livemode=$2 for update",
         [context.userId, billingConfiguration().live],
       );
       if (!customer) throw new Error("Billing account unavailable");
-      const existing = await stripe.subscriptions.list({
-        customer: customer.customer_id,
-        status: "all",
-        limit: 100,
-      });
-      if (existing.data.some((s) => !["canceled", "incomplete_expired"].includes(s.status)))
-        throw new Error("Manage your existing subscription in Billing instead");
+
+      if (meta.mode === "subscription") {
+        const existing = await stripe.subscriptions.list({
+          customer: customer.customer_id,
+          status: "all",
+          limit: 100,
+        });
+        if (existing.data.some((s) => !["canceled", "incomplete_expired"].includes(s.status))) {
+          throw new Error("Manage your existing subscription in Billing instead");
+        }
+      }
+
       if (customer.checkout_session_id) {
         const pending = await stripe.checkout.sessions.retrieve(customer.checkout_session_id);
-        if (pending.status === "complete")
+        if (pending.status === "complete" && customer.checkout_plan === data.plan && meta.mode === "subscription") {
           throw new Error("Payment is being confirmed. Refresh Account shortly.");
+        }
         if (pending.status === "open" && pending.url) {
-          if (customer.checkout_plan !== data.plan)
+          if (customer.checkout_plan !== data.plan) {
             throw new Error(
-              "A checkout for your other plan is already open. Complete it or wait for it to expire.",
+              "A checkout for another plan is already open. Complete it or wait for it to expire.",
             );
-          if (new URL(pending.url).hostname !== "checkout.stripe.com")
+          }
+          if (new URL(pending.url).hostname !== "checkout.stripe.com") {
             throw new Error("Invalid checkout URL");
+          }
           return { url: pending.url };
         }
         customer.checkout_request_key = randomUUID();
@@ -101,13 +129,19 @@ export const startCheckout = createServerFn({ method: "POST" })
           [context.userId, customer.checkout_request_key, data.plan],
         );
       }
-      if (customer.checkout_plan !== data.plan)
-        throw new Error(
-          "A checkout request for another plan needs reconciliation before changing plans",
+
+      if (customer.checkout_plan !== data.plan) {
+        customer.checkout_request_key = randomUUID();
+        customer.checkout_plan = data.plan;
+        await tx.query(
+          "update pd_billing_customers set checkout_request_key=$2,checkout_plan=$3,checkout_session_id=null where user_id=$1",
+          [context.userId, customer.checkout_request_key, data.plan],
         );
+      }
+
       const session = await stripe.checkout.sessions.create(
         {
-          mode: "subscription",
+          mode: meta.mode,
           customer: customer.customer_id,
           line_items: [{ price: price.id, quantity: 1 }],
           success_url: `${APP_ORIGIN}/account?checkout=success`,
@@ -116,8 +150,9 @@ export const startCheckout = createServerFn({ method: "POST" })
         },
         { idempotencyKey: `pd-checkout-${customer.checkout_request_key}` },
       );
-      if (!session.url || new URL(session.url).hostname !== "checkout.stripe.com")
+      if (!session.url || new URL(session.url).hostname !== "checkout.stripe.com") {
         throw new Error("Invalid checkout URL");
+      }
       await tx.query("update pd_billing_customers set checkout_session_id=$2 where user_id=$1", [
         context.userId,
         session.id,
@@ -125,6 +160,7 @@ export const startCheckout = createServerFn({ method: "POST" })
       return { url: session.url };
     });
   });
+
 export const openBillingPortal = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
@@ -138,7 +174,8 @@ export const openBillingPortal = createServerFn({ method: "POST" })
       customer: rows[0].customer_id,
       return_url: `${APP_ORIGIN}/account`,
     });
-    if (new URL(session.url).hostname !== "billing.stripe.com")
+    if (new URL(session.url).hostname !== "billing.stripe.com") {
       throw new Error("Invalid billing portal URL");
+    }
     return { url: session.url };
   });

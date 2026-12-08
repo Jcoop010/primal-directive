@@ -24,6 +24,7 @@ import {
   PersonDrawer,
   ProfileDrawer,
 } from "@/components/forms";
+import { BrandLogo } from "@/components/brand-logo";
 import { DurableSync } from "@/components/durable-sync";
 import { SignInButtons, SignInGate, UserButton } from "@/lib/auth/gates";
 import { todayLabel } from "@/lib/format";
@@ -70,8 +71,8 @@ function SignInScreen() {
   return (
     <div className="grid min-h-dvh place-items-center px-5 py-10">
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card">
-        <div className="text-[11px] font-bold tracking-[0.22em] text-accent">
-          PRIMAL DIRECTIVE
+        <div className="mb-5 flex justify-center">
+          <BrandLogo variant="stacked" className="text-fg" />
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">
           Your command center.
@@ -188,8 +189,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <DurableSync />
         <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-[#0b1016]/95 shadow-[12px_0_60px_#0002] md:flex print:hidden">
           <div className="relative overflow-hidden px-5 pt-8 pb-7"><div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" /><div className="relative">
-            <div className="text-[12px] font-extrabold tracking-[0.19em] text-accent">PRIMAL DIRECTIVE</div>
-            <div className="mt-1 text-xs text-muted">Artist Command Center</div><div className="mt-5 flex items-center gap-2 text-[10px] font-bold tracking-[.15em] text-live"><span className="size-1.5 rounded-full bg-live shadow-[0_0_12px_#55d49a]" /> YOUR OPERATIONS HUB</div></div>
+            <BrandLogo variant="horizontal" className="text-fg" />
+            <div className="mt-5 flex items-center gap-2 text-[10px] font-bold tracking-[.15em] text-live"><span className="size-1.5 rounded-full bg-live shadow-[0_0_12px_#55d49a]" /> YOUR OPERATIONS HUB</div></div>
           </div>
           <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
             {NAV_GROUPS.map((group) => (
@@ -327,7 +328,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm md:hidden" onClick={() => setMobileMenuOpen(false)}>
             <nav aria-label="Mobile navigation" className="h-full w-[min(85vw,340px)] overflow-y-auto border-r border-line bg-bg p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
               <div className="mb-8 flex items-center justify-between">
-                <div><div className="text-xs font-extrabold tracking-[0.2em] text-accent">PRIMAL DIRECTIVE</div><div className="mt-1 text-xs text-muted">Artist Command Center</div></div>
+                <BrandLogo variant="horizontal" className="text-fg" />
                 <button type="button" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} className="rounded-xl border border-line p-2"><X className="size-5" /></button>
               </div>
               <div className="flex flex-col gap-1">

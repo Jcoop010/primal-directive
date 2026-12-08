@@ -586,21 +586,25 @@ export interface RoutingGapAssessment {
 }
 
 const REGION_ALIASES: Record<string, readonly string[]> = {
+  wv: ["wv", "west virginia", "morgantown", "charleston", "huntington", "thomas", "wheeling", "shepherdstown", "appalachia", "appalachian", "i-79", "i-64", "i-77"],
+  pa: ["pa", "pennsylvania", "pittsburgh", "philadelphia", "harrisburg", "i-79", "i-76", "i-70", "mid-atlantic"],
+  oh: ["oh", "ohio", "cincinnati", "columbus", "cleveland", "akron", "dayton", "i-70", "i-71", "i-75", "i-77", "ohio river", "midwest"],
+  ky: ["ky", "kentucky", "louisville", "lexington", "covington", "newport", "i-64", "i-65", "i-71", "i-75", "ohio river", "midwest"],
+  va: ["va", "virginia", "richmond", "charlottesville", "roanoke", "virginia beach", "norfolk", "i-64", "i-81", "i-95", "mid-atlantic"],
+  dc: ["dc", "washington", "dmv", "baltimore", "i-95", "i-270", "mid-atlantic"],
   tn: ["tn", "tennessee", "nashville", "knoxville", "chattanooga", "memphis", "i-40", "i-75", "i-65", "southeast"],
-  nc: ["nc", "north carolina", "asheville", "raleigh", "carrboro", "chapel hill", "charlotte", "sanford", "carolinas", "piedmont", "i-40", "i-85", "southeast"],
+  nc: ["nc", "north carolina", "asheville", "raleigh", "durham", "carrboro", "chapel hill", "charlotte", "sanford", "carolinas", "piedmont", "i-40", "i-77", "i-85", "southeast"],
+  in: ["in", "indiana", "indianapolis", "indy", "bloomington", "fort wayne", "i-65", "i-70", "midwest"],
+  il: ["il", "illinois", "chicago", "champaign", "great lakes", "i-65", "i-90", "midwest"],
   ga: ["ga", "georgia", "atlanta", "athens", "savannah", "i-75", "southeast"],
-  sc: ["sc", "south carolina", "charleston", "greenville", "carolinas", "southeast"],
-  ky: ["ky", "kentucky", "louisville", "lexington", "i-65", "i-71", "ohio river", "midwest"],
-  in: ["in", "indiana", "indianapolis", "indy", "i-65", "i-70", "midwest"],
-  il: ["il", "illinois", "chicago", "great lakes", "midwest"],
-  oh: ["oh", "ohio", "cincinnati", "columbus", "cleveland", "i-71", "ohio river", "midwest"],
+  sc: ["sc", "south carolina", "charleston sc", "greenville", "carolinas", "southeast"],
   wi: ["wi", "wisconsin", "appleton", "milwaukee", "madison", "upper midwest", "midwest"],
 };
 
 export interface TouringCorridorPreset {
   id: string;
   label: string;
-  region: "Southeast" | "Midwest";
+  region: "Appalachia / Mid-Atlantic" | "Southeast" | "Midwest";
   prevCity: string;
   prevDate: string;
   nextCity: string;
@@ -608,6 +612,15 @@ export interface TouringCorridorPreset {
 }
 
 export const TOURING_CORRIDOR_PRESETS: readonly TouringCorridorPreset[] = [
+  {
+    id: "ap-i79-morg-col",
+    label: "I-79/I-70 · Morgantown → Columbus",
+    region: "Appalachia / Mid-Atlantic",
+    prevCity: "Morgantown, WV",
+    prevDate: "2027-03-19",
+    nextCity: "Columbus, OH",
+    nextDate: "2027-03-22",
+  },
   {
     id: "se-i40-nash-avl",
     label: "I-40 · Nashville → Asheville",
