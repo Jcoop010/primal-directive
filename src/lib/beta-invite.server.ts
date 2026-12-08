@@ -14,7 +14,9 @@ import { getSessionUser } from "./auth/verify.server";
  * `"user".is_vip = true`, which bypasses requirePaid() alongside
  * BETA_VIP_EMAILS. With BETA_INVITE_CODE unset the whole flow is inert.
  */
-export const BETA_INVITE_COOKIE = "pd_beta_invite";
+export const BETA_INVITE_COOKIE = "pd_vip_invite";
+/** Pre-rename cookie name; still honored so earlier invite links keep working. */
+const LEGACY_BETA_INVITE_COOKIE = "pd_beta_invite";
 const INVITE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 60;
 
 function configuredInviteCode(): string {
@@ -42,11 +44,11 @@ export function setInviteCookie(code: string): boolean {
   return true;
 }
 
-/** Mark an account as VIP. Idempotent. */
+/** Mark an account as VIP. Idempotent; keeps the first grant timestamp. */
 export async function markVip(userId: string): Promise<boolean> {
   const sql = await getSql();
   const rows = await sql.query<{ is_vip: boolean }>(
-    'update "user" set is_vip = true where id = $1 returning is_vip',
+    'update "user" set is_vip = true, vip_granted_at = coalesce(vip_granted_at, now()) where id = $1 returning is_vip',
     [userId],
   );
   return Boolean(rows[0]?.is_vip);
@@ -60,7 +62,8 @@ export async function markVip(userId: string): Promise<boolean> {
 export async function redeemInviteForSession(userId: string): Promise<void> {
   const expected = configuredInviteCode();
   if (!expected) return;
-  const cookie = getCookie(BETA_INVITE_COOKIE);
+  const cookie =
+    getCookie(BETA_INVITE_COOKIE) ?? getCookie(LEGACY_BETA_INVITE_COOKIE);
   if (!cookie || cookie !== inviteFingerprint(expected)) return;
   await markVip(userId);
 }

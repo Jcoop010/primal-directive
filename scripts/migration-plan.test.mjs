@@ -73,6 +73,7 @@ test("the enabled app exposes auth, app-state, security, and automation migratio
     { name: "0018_settlement_auditor_corridor_billing.sql", path: "0018_settlement_auditor_corridor_billing.sql" },
     { name: "0019_off_season_vault_plan.sql", path: "0019_off_season_vault_plan.sql" },
     { name: "0020_beta_vip_invite.sql", path: "0020_beta_vip_invite.sql" },
+    { name: "0021_vip_granted_at.sql", path: "0021_vip_granted_at.sql" },
   ]);
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
 });
