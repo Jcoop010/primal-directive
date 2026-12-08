@@ -1,26 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 176" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" role="img">
   <title>Primal Directive — stacked lockup</title>
-  <g transform="translate(112,0)">
-    <polygon points="2,14 17,22 2,30" fill="#1B365D"/>
-    <polygon points="2,30 17,22 17,38" fill="#FF5A1F"/>
-    <polygon points="2,34 17,42 2,50" fill="#1B365D"/>
-    <polygon points="62,14 47,22 62,30" fill="#1B365D"/>
-    <polygon points="62,30 47,22 47,38" fill="#FF5A1F"/>
-    <polygon points="62,34 47,42 62,50" fill="#1B365D"/>
-    <g fill="none" stroke="#F8FAFC" stroke-width="0.75">
-      <path d="M2 14 L17 22 L2 30"/>
-      <path d="M2 34 L17 42 L2 50"/>
-      <path d="M62 14 L47 22 L62 30"/>
-      <path d="M62 34 L47 42 L62 50"/>
+  <defs>
+    <g id="wing">
+      <polygon points="80,205 335,320 335,385 80,270" fill="#1B365D" stroke="#FF5A1F" stroke-width="10"/>
+      <polygon points="130,355 335,398 335,455 130,415" fill="#1B365D" stroke="#FF5A1F" stroke-width="10"/>
+      <polygon points="180,460 335,458 335,510 180,488" fill="#1B365D" stroke="#FF5A1F" stroke-width="10"/>
+      <polygon points="120,238 188,268 125,285" fill="#FF5A1F"/>
+      <polygon points="200,282 262,308 210,322" fill="#FF5A1F"/>
+      <polygon points="275,318 325,340 282,352" fill="#FF5A1F"/>
+      <polygon points="165,378 220,392 170,404" fill="#FF5A1F"/>
+      <polygon points="235,402 285,416 240,426" fill="#FF5A1F"/>
+      <polygon points="210,472 265,474 215,486" fill="#FF5A1F"/>
+      <polygon points="270,480 315,482 275,492" fill="#FF5A1F"/>
+      <polygon points="300,428 310,440 300,452 290,440" fill="#FF5A1F"/>
     </g>
-    <path d="M19 18 H25 A4 4 0 0 1 25 26 H22 V46 H19 Z" fill="#1B365D"/>
-    <path d="M35 18 A10 14 0 0 1 35 46 Z" fill="#1B365D"/>
-    <rect x="31" y="10" width="2" height="44" fill="#FF5A1F"/>
-    <polygon points="32,2 36,7 32,12 28,7" fill="#FF5A1F"/>
-    <polygon points="32,26 37,32 32,38 27,32" fill="#FF5A1F"/>
-    <polygon points="32,52 36,57 32,62 28,57" fill="#FF5A1F"/>
-    <polygon points="32,29 34.5,32 32,35 29.5,32" fill="#F8FAFC"/>
+  </defs>
+  <g transform="translate(104,0) scale(0.109375)">
+    <g fill="none" stroke="#FF5A1F" stroke-width="10">
+      <path d="M308 332 L512 268 L716 332"/>
+      <path d="M332 378 L512 314 L692 378"/>
+      <path d="M300 662 L512 868 L724 662"/>
+      <path d="M338 632 L512 826 L686 632"/>
+    </g>
+    <use href="#wing"/>
+    <g transform="translate(1024,0) scale(-1,1)"><use href="#wing"/></g>
+    <path d="M308 322 H408 L472 388 V464 L408 522 H374 V655 H308 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
+    <path d="M374 394 H403 L425 417 V447 L403 469 H374 Z" fill="#0A0C10" stroke="#FF5A1F" stroke-width="7"/>
+    <path d="M554 322 H644 L732 402 V568 L644 655 H554 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
+    <path d="M620 397 H639 L680 434 V536 L639 575 H620 Z" fill="#0A0C10" stroke="#FF5A1F" stroke-width="7"/>
+    <g fill="none" stroke="#FF5A1F" stroke-width="7">
+      <path d="M400 565 V640 H470 V705"/>
+      <path d="M437 565 V612 H487"/>
+      <path d="M624 565 V640 H554 V705"/>
+      <path d="M587 565 V612 H537"/>
+    </g>
+    <g fill="#FF5A1F">
+      <circle cx="470" cy="705" r="10"/><circle cx="487" cy="612" r="8"/>
+      <circle cx="554" cy="705" r="10"/><circle cx="537" cy="612" r="8"/>
+    </g>
+    <rect x="506" y="272" width="12" height="470" fill="#FF5A1F"/>
+    <polygon points="512,165 542,258 526,330 498,330 482,258" fill="#FF5A1F"/>
+    <polygon points="512,222 522,247 512,272 502,247" fill="#0A0C10"/>
+    <polygon points="512,466 544,502 512,538 480,502" fill="#FF5A1F"/>
+    <polygon points="512,490 520,502 512,514 504,502" fill="#0A0C10"/>
+    <polygon points="512,860 542,760 526,692 498,692 482,760" fill="#FF5A1F"/>
+    <polygon points="512,740 522,765 512,790 502,765" fill="#0A0C10"/>
   </g>
-  <text x="144" y="104" text-anchor="middle" font-family="'Syne', 'IBM Plex Sans', Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="6.5" fill="#F8FAFC">PRIMAL DIRECTIVE</text>
-  <text x="144" y="127" text-anchor="middle" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="4.5" fill="#FF5A1F">ARTIST COMMAND CENTER</text>
+  <text x="60" y="140" font-family="'Syne', 'IBM Plex Sans', Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="6" fill="#FF5A1F">PRIMAL</text>
+  <g fill="none" stroke="#1B365D" stroke-width="2.5">
+    <path d="M168 133 H210 V129 H236"/>
+  </g>
+  <circle cx="243" cy="129" r="3" fill="#1B365D"/>
+  <text x="110" y="166" font-family="'Syne', 'IBM Plex Sans', Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="6" fill="#FF5A1F">DIRECTIVE</text>
+  <g fill="none" stroke="#1B365D" stroke-width="2.5">
+    <path d="M40 159 H84"/>
+  </g>
+  <circle cx="34" cy="159" r="3" fill="#1B365D"/>
 </svg>
