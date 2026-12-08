@@ -133,7 +133,7 @@ function Pricing() {
         </p>
         <Link
           to="/check"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA580C] hover:underline"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF5A1F] hover:underline"
         >
           Not ready to buy? Run the free settlement leak check →
         </Link>
@@ -144,15 +144,15 @@ function Pricing() {
         </p>
       )}
       {checkoutAvailable === false && (
-        <p className="rounded-xl border border-[#EA580C]/35 bg-[#EA580C]/10 p-4 text-sm text-soft">
-          <span className="font-bold text-[#EA580C]">Friends beta:</span> checkout is not open
+        <p className="rounded-xl border border-[#FF5A1F]/35 bg-[#FF5A1F]/10 p-4 text-sm text-soft">
+          <span className="font-bold text-[#FF5A1F]">Friends beta:</span> checkout is not open
           yet, so every plan is free to explore right now. Nothing will be charged until Stripe
           billing is enabled.
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col rounded-2xl border border-line bg-surface p-6">
-          <span className="w-fit rounded-full border border-[#EA580C]/40 bg-[#EA580C]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ffb088]">
+          <span className="w-fit rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ffb088]">
             {passCopy.badge}
           </span>
           <div
@@ -167,7 +167,7 @@ function Pricing() {
                 aria-pressed={passPlan === id}
                 onClick={() => setPassPlan(id)}
                 className={`min-h-10 rounded-lg px-2 text-xs font-bold transition-colors ${
-                  passPlan === id ? "bg-[#EA580C] text-white" : "text-muted hover:text-fg"
+                  passPlan === id ? "bg-[#FF5A1F] text-white" : "text-muted hover:text-fg"
                 }`}
               >
                 {id === "weekend_pass" ? "Weekend · $49" : "Full Tour · $299"}
@@ -179,12 +179,12 @@ function Pricing() {
             {formatPrice(passPlan)}{" "}
             <span className="text-sm font-normal text-muted">one-time USD</span>
           </p>
-          <p className="mt-1 text-xs font-bold tracking-wide text-[#EA580C]">{passCopy.metaLine}</p>
+          <p className="mt-1 text-xs font-bold tracking-wide text-[#FF5A1F]">{passCopy.metaLine}</p>
           <p className="mt-3 text-sm text-muted">{passCopy.description}</p>
           <ul className="my-6 flex-1 space-y-2.5 text-sm text-soft">
             {passCopy.features.map((f) => (
               <li key={f} className="flex items-start gap-2">
-                <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#EA580C]" />
+                <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#FF5A1F]" />
                 <span>{f}</span>
               </li>
             ))}
@@ -208,11 +208,11 @@ function Pricing() {
               key={plan.id}
               className={`flex flex-col rounded-2xl border p-6 ${
                 featured
-                  ? "border-[#EA580C]/70 bg-[#0A1628]/95 shadow-card"
+                  ? "border-[#FF5A1F]/70 bg-[#0A0C10]/95 shadow-card"
                   : "border-line bg-surface"
               }`}
             >
-              <span className="w-fit rounded-full border border-[#EA580C]/40 bg-[#EA580C]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ffb088]">
+              <span className="w-fit rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ffb088]">
                 {plan.badge}
               </span>
               <h2 className="mt-3 text-xl font-bold text-fg">{meta.title}</h2>
@@ -224,7 +224,7 @@ function Pricing() {
               <ul className="my-6 flex-1 space-y-2.5 text-sm text-soft">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-2">
-                    <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#EA580C]" />
+                    <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#FF5A1F]" />
                     <span>{f}</span>
                   </li>
                 ))}

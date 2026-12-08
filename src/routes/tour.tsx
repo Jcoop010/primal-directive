@@ -212,9 +212,9 @@ function TourPage() {
             <button
               type="button"
               onClick={downloadTourIcs}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
             >
-              <Download className="size-3.5 text-[#E25822]" /> Export .ics
+              <Download className="size-3.5 text-[#FF5A1F]" /> Export .ics
             </button>
           </div>
         </div>
@@ -288,7 +288,7 @@ function TourPage() {
                 {driveLeg ? (
                   <div className="mx-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line/70 bg-bg/60 px-3 py-1.5 text-[11px] text-muted">
                     <span className="inline-flex items-center gap-1.5">
-                      <Navigation className="size-3 text-[#E25822]" />
+                      <Navigation className="size-3 text-[#FF5A1F]" />
                       <span className="font-semibold text-soft">
                         {driveLeg.fromCity} → {driveLeg.toCity}
                       </span>

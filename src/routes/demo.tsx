@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   ArrowUpRight,
   Banknote,
@@ -38,8 +39,7 @@ function DemoPage() {
       <header className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <div className="text-[11px] font-bold tracking-[0.22em]">PRIMAL DIRECTIVE</div>
-            <div className="mt-1 text-xs text-muted">Artist Command Center</div>
+            <BrandLogo variant="horizontal" className="text-fg" />
           </div>
           <span className="rounded-full border border-live/30 bg-live/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-live">
             Public demo · Sample data

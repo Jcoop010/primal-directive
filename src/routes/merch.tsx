@@ -173,7 +173,7 @@ function MerchPage() {
         <button
           type="button"
           onClick={() => setPosOpen(true)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#E25822] px-4 text-xs font-extrabold text-white shadow-[0_6px_24px_rgba(226,88,34,0.32)] hover:bg-[#D35400]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#FF5A1F] px-4 text-xs font-extrabold text-white shadow-[0_6px_24px_rgba(226,88,34,0.32)] hover:bg-[#D35400]"
         >
           <ShoppingBag className="size-4" /> Launch Merch Table POS
         </button>

@@ -73,7 +73,7 @@ function SignInScreen() {
     <div className="grid min-h-dvh place-items-center px-5 py-10">
       <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card">
         <div className="mb-5 flex justify-center">
-          <BrandLogo variant="apkallu" className="size-14" />
+          <BrandLogo variant="stacked" className="text-fg" />
         </div>
         <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight">
           Your command center.
@@ -82,7 +82,7 @@ function SignInScreen() {
           Sign in to access your private pipeline, gigs, people, calendar, money,
           Advisor, Tour, Merch, and Tasks. Each account gets its own workspace data.
         </p>
-        <p className="mt-3 rounded-lg border border-[#EA580C]/30 bg-[#EA580C]/10 px-3 py-2 text-[11px] font-semibold text-[#ffb088]">
+        <p className="mt-3 rounded-lg border border-[#FF5A1F]/30 bg-[#FF5A1F]/10 px-3 py-2 text-[11px] font-semibold text-[#ffb088]">
           Friends beta · Full workspace access, no payment required.
         </p>
         <div className="mt-6">

@@ -164,7 +164,7 @@ function PublicLeakCheck() {
           <Link to="/" aria-label="Primal Directive home" className="inline-flex">
             <BrandLogo variant="horizontal" className="text-fg" />
           </Link>
-          <span className="hidden rounded-full border border-[#EA580C]/40 bg-[#EA580C]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ffb088] sm:inline">
+          <span className="hidden rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#ffb088] sm:inline">
             Free · No account
           </span>
         </div>
@@ -198,7 +198,7 @@ function PublicLeakCheck() {
         <button
           type="button"
           onClick={loadSample}
-          className="min-h-10 rounded-lg border border-[#EA580C]/50 bg-[#EA580C]/10 px-4 text-xs font-bold text-[#ffb088] hover:bg-[#EA580C]/20"
+          className="min-h-10 rounded-lg border border-[#FF5A1F]/50 bg-[#FF5A1F]/10 px-4 text-xs font-bold text-[#ffb088] hover:bg-[#FF5A1F]/20"
         >
           Load sample show
         </button>
@@ -230,7 +230,7 @@ function PublicLeakCheck() {
         </section>
 
         <section aria-label="Audit results" className="space-y-4">
-          <div className="rounded-2xl border border-line bg-[#0A1628] p-5">
+          <div className="rounded-2xl border border-line bg-[#0A0C10] p-5">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
@@ -255,7 +255,7 @@ function PublicLeakCheck() {
               </span>
               <span
                 className={`tabular text-lg font-extrabold ${
-                  audit.isClean ? "text-live" : "text-[#EA580C]"
+                  audit.isClean ? "text-live" : "text-[#FF5A1F]"
                 }`}
               >
                 {audit.isClean ? money(0) : money(Math.abs(audit.payoutVariance))}
@@ -266,7 +266,7 @@ function PublicLeakCheck() {
           <div className="rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-bold">Flagged by rule</h2>
-              <span className="tabular rounded-full border border-[#EA580C]/45 bg-[#EA580C]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#ffb088]">
+              <span className="tabular rounded-full border border-[#FF5A1F]/45 bg-[#FF5A1F]/12 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#ffb088]">
                 {money(audit.totalLeakAmount)} total
               </span>
             </div>
@@ -279,13 +279,13 @@ function PublicLeakCheck() {
                 {audit.findings.map((finding) => (
                   <li
                     key={finding.code}
-                    className="rounded-lg border border-[#EA580C]/35 bg-[#EA580C]/10 px-3 py-2"
+                    className="rounded-lg border border-[#FF5A1F]/35 bg-[#FF5A1F]/10 px-3 py-2"
                   >
                     <div className="flex items-center justify-between gap-3 text-xs font-bold">
                       <span className="text-fg">
                         Rule #{finding.ruleNumber} · {finding.title}
                       </span>
-                      <span className="tabular shrink-0 text-[#EA580C]">
+                      <span className="tabular shrink-0 text-[#FF5A1F]">
                         {money(finding.leakAmount)}
                       </span>
                     </div>
@@ -306,7 +306,7 @@ function PublicLeakCheck() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-sm font-bold">
-            <LockKeyhole className="size-4 text-[#EA580C]" /> Promoter reconciliation memo
+            <LockKeyhole className="size-4 text-[#FF5A1F]" /> Promoter reconciliation memo
           </h2>
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
             Locked preview · human-reviewed draft
@@ -322,20 +322,20 @@ function PublicLeakCheck() {
               Full memo, band split receipt, and multi-show run roll-up unlock with a pass.
             </p>
             {checkoutAvailable === false ? (
-              <p className="mt-2 text-[11px] font-bold text-[#EA580C]">
+              <p className="mt-2 text-[11px] font-bold text-[#FF5A1F]">
                 Checkout opens soon · the free check stays open.
               </p>
             ) : (
               <div className="mt-2 flex flex-wrap justify-center gap-2">
                 <Link
                   to="/pricing"
-                  className="inline-flex min-h-9 items-center rounded-lg bg-[#EA580C] px-3 text-[11px] font-bold text-white hover:bg-[#D35400]"
+                  className="inline-flex min-h-9 items-center rounded-lg bg-[#FF5A1F] px-3 text-[11px] font-bold text-white hover:bg-[#D35400]"
                 >
                   $49 Weekend Pass
                 </Link>
                 <Link
                   to="/pricing"
-                  className="inline-flex min-h-9 items-center rounded-lg border border-[#EA580C]/50 px-3 text-[11px] font-bold text-[#ffb088] hover:bg-[#EA580C]/10"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-[#FF5A1F]/50 px-3 text-[11px] font-bold text-[#ffb088] hover:bg-[#FF5A1F]/10"
                 >
                   $299 Full Tour Pass
                 </Link>

@@ -109,13 +109,13 @@ export function TourRouteMap({
     <div className="space-y-4">
       <section
         aria-label="Interactive US touring route map"
-        className="overflow-hidden rounded-2xl border border-[#243652] bg-[#060B14] shadow-card"
+        className="overflow-hidden rounded-2xl border border-[#1B365D] bg-[#060B14] shadow-card"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1c2b42] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Navigation className="size-4 text-[#E25822]" />
+            <Navigation className="size-4 text-[#FF5A1F]" />
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E25822]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF5A1F]">
                 Tour Flight-Deck Radar
               </div>
               <p className="text-xs text-muted">
@@ -305,7 +305,7 @@ export function TourRouteMap({
                 <button
                   type="button"
                   onClick={() => onSelectGig(activeStop.gig.id)}
-                  className="min-h-9 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+                  className="min-h-9 rounded-lg border border-line-strong bg-surface-2 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
                 >
                   Open GigDrawer
                 </button>
@@ -313,7 +313,7 @@ export function TourRouteMap({
                   <Link
                     to="/day-sheet"
                     search={{ gig: activeStop.gig.id }}
-                    className="inline-flex min-h-9 items-center rounded-lg bg-[#E25822] px-3 text-xs font-bold text-white hover:bg-[#D35400]"
+                    className="inline-flex min-h-9 items-center rounded-lg bg-[#FF5A1F] px-3 text-xs font-bold text-white hover:bg-[#D35400]"
                   >
                     Day Sheet →
                   </Link>
@@ -322,7 +322,7 @@ export function TourRouteMap({
             </>
           ) : (
             <div className="flex items-center gap-2 text-muted">
-              <Radio className="size-4 text-[#E25822]" />
+              <Radio className="size-4 text-[#FF5A1F]" />
               <span>
                 Add US cities (e.g. Nashville, Louisville, Chicago, Asheville) to your gigs to plot live route arcs and drive legs.
               </span>
@@ -334,11 +334,11 @@ export function TourRouteMap({
       {chartData.length > 0 ? (
         <section
           aria-label="Stop-by-stop net yield chart"
-          className="rounded-2xl border border-[#243652] bg-[#0A1628]/90 p-4 shadow-card"
+          className="rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-4 shadow-card"
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E25822]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5A1F]">
                 Stop-by-Stop Net Yield Horizon
               </div>
               <p className="text-xs text-muted">
@@ -353,16 +353,16 @@ export function TourRouteMap({
                 <XAxis dataKey="label" tick={{ fill: "#9aa5af", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: "#9aa5af", fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v}`} />
                 <Tooltip
-                  cursor={{ fill: "rgba(226, 88, 34, 0.08)" }}
+                  cursor={{ fill: "rgba(255, 90, 31, 0.08)" }}
                   contentStyle={{
-                    backgroundColor: "#0A1628",
-                    borderColor: "#243652",
+                    backgroundColor: "#0A0C10",
+                    borderColor: "#1B365D",
                     borderRadius: "10px",
                     fontSize: "12px",
                   }}
                   formatter={(value: unknown) => [`$${Number(value ?? 0)}`, "Projected Net"]}
                 />
-                <ReferenceLine y={0} stroke="#E25822" strokeWidth={1.5} strokeDasharray="4 4" />
+                <ReferenceLine y={0} stroke="#FF5A1F" strokeWidth={1.5} strokeDasharray="4 4" />
                 <Bar dataKey="net" radius={[6, 6, 0, 0]} maxBarSize={44}>
                   {chartData.map((entry) => (
                     <Cell key={entry.id} fill={entry.net >= 0 ? "#55d49a" : "#ff6b6b"} />

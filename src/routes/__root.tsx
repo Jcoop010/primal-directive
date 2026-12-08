@@ -94,12 +94,21 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       { title: APP_NAME },
-      { name: "theme-color", content: "#0A1628" },
+      { name: "theme-color", content: "#0A0C10" },
       {
         name: "description",
         content:
           "Artist command center — growth advisor, gig pipeline, people, calendar, and real gig economics.",
       },
+      { property: "og:title", content: APP_NAME },
+      {
+        property: "og:description",
+        content:
+          "Autonomous Band OS: booking intelligence, settlement and merch leak auditing, 10-state corridor routing, and approval-gated outreach.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: APP_NAME },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

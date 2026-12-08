@@ -86,10 +86,10 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
       {nextShow ? (
         <section
           aria-label="Next show countdown"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#243652] bg-[#0A1628]/95 px-5 py-4 shadow-card"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1B365D] bg-[#0A0C10]/95 px-5 py-4 shadow-card"
         >
           <div className="min-w-0">
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E25822]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5A1F]">
               Next Booked Show · {longDate(nextShow.date)}
             </div>
             <div className="mt-1 truncate font-display text-lg font-extrabold text-fg">
@@ -106,13 +106,13 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
             <Link
               to="/day-sheet"
               search={{ gig: nextShow.id }}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#E25822] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#FF5A1F] px-3.5 text-xs font-bold text-white hover:bg-[#D35400]"
             >
               Open Day Sheet <ArrowRight className="size-3.5" />
             </Link>
             <Link
               to="/signals"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#E25822]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line-strong bg-bg/70 px-3 text-xs font-semibold text-fg hover:border-[#FF5A1F]"
             >
               Scout Signals
             </Link>

@@ -1,102 +1,113 @@
 import { cn } from "@/lib/utils";
 
-export type BrandLogoVariant = "mark" | "horizontal" | "stacked" | "mono" | "apkallu";
+export type BrandLogoVariant = "mark" | "horizontal" | "stacked" | "mono";
+
+/** Primal Directive brand tokens (finalized winged PD truss identity). */
+export const BRAND_COLORS = {
+  ground: "#0A0C10",
+  structure: "#1B365D",
+  accent: "#FF5A1F",
+  highlight: "#F8FAFC",
+} as const;
 
 /**
- * Primal Directive brand mark — "Deadhead Cut / Corridor Lock":
- * aligned corridor rails, a decisive burnt-orange cut, and a diamond anchor
- * locking the two together. Deep Navy #0A1628 / Burnt Orange #EA580C.
+ * Winged PD truss sigil:
+ * - bilaterally symmetrical wing trusses with alternating navy/accent triangles
+ * - a "P" and "D" structural letterform flanking the center
+ * - a central vertical settlement needle with top, center, and bottom diamond
+ *   terminals
  *
- * `tone` picks the structural color for the surface behind the logo:
- * "light" (navy on light surfaces, e.g. print), "dark" (near-white on dark
- * surfaces), or omitted to inherit `currentColor` from the caller.
- * The mono variant renders the whole mark in that single structural color.
+ * `mono` collapses the mark to `currentColor` for one-color print and favicons;
+ * otherwise the exact brand palette is used.
+ */
+export function TrussMark({
+  className,
+  mono = false,
+  label,
+}: {
+  className?: string;
+  mono?: boolean;
+  label?: string;
+}) {
+  const structure = mono ? "currentColor" : BRAND_COLORS.structure;
+  const accent = mono ? "currentColor" : BRAND_COLORS.accent;
+  const highlight = mono ? "currentColor" : BRAND_COLORS.highlight;
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={className}
+    >
+      {/* Mirrored wing trusses */}
+      <polygon points="2,14 17,22 2,30" fill={structure} />
+      <polygon points="2,30 17,22 17,38" fill={accent} />
+      <polygon points="2,34 17,42 2,50" fill={structure} />
+      <polygon points="62,14 47,22 62,30" fill={structure} />
+      <polygon points="62,30 47,22 47,38" fill={accent} />
+      <polygon points="62,34 47,42 62,50" fill={structure} />
+      {/* Crisp structural edges */}
+      <g fill="none" stroke={highlight} strokeWidth="0.75">
+        <path d="M2 14 L17 22 L2 30" />
+        <path d="M2 34 L17 42 L2 50" />
+        <path d="M62 14 L47 22 L62 30" />
+        <path d="M62 34 L47 42 L62 50" />
+      </g>
+      {/* P and D structural letterforms */}
+      <path d="M19 18 H25 A4 4 0 0 1 25 26 H22 V46 H19 Z" fill={structure} />
+      <path d="M35 18 A10 14 0 0 1 35 46 Z" fill={structure} />
+      {/* Settlement needle */}
+      <rect x="31" y="10" width="2" height="44" fill={accent} />
+      {/* Diamond terminals: top, center, bottom */}
+      <polygon points="32,2 36,7 32,12 28,7" fill={accent} />
+      <polygon points="32,26 37,32 32,38 27,32" fill={accent} />
+      <polygon points="32,52 36,57 32,62 28,57" fill={accent} />
+      {mono ? null : <polygon points="32,29 34.5,32 32,35 29.5,32" fill={highlight} />}
+    </svg>
+  );
+}
+
+/**
+ * Primal Directive brand lockup. `variant` picks the mark alone, a horizontal
+ * lockup, a stacked lockup, or a one-color mark. The wordmark is wide-tracked
+ * per the brand treatment and inherits the surrounding text color.
  */
 export function BrandLogo({
   variant = "mark",
   className,
-  tone,
 }: {
   variant?: BrandLogoVariant;
   className?: string;
-  tone?: "light" | "dark";
 }) {
-  const structure = tone === "light" ? "#0A1628" : tone === "dark" ? "#F5F7F9" : "currentColor";
-  const mono = variant === "mono";
-  const cut = mono ? structure : "#EA580C";
-  const bolt = mono ? undefined : tone === "light" ? "#FFFFFF" : "#0A1628";
-
-  // Winged P-D Apkallu: fixed three-color mark (navy/orange/green, zero white)
-  // so it reads identically on light and dark surfaces.
-  if (variant === "apkallu") {
+  if (variant === "mark") {
+    return <TrussMark label="Primal Directive" className={className ?? "size-10 shrink-0"} />;
+  }
+  if (variant === "mono") {
     return (
-      <svg
-        viewBox="0 0 64 64"
-        role="img"
-        aria-label="Primal Directive"
+      <TrussMark
+        mono
+        label="Primal Directive"
         className={className ?? "size-10 shrink-0"}
-      >
-        <polygon points="4,20 25,28 25,31 4,25" fill="#16A34A" />
-        <polygon points="3,28 25,32 25,35 3,33" fill="#0A1628" />
-        <polygon points="6,35 25,36 25,39 6,41" fill="#EA580C" />
-        <polygon points="60,20 39,28 39,31 60,25" fill="#16A34A" />
-        <polygon points="61,28 39,32 39,35 61,33" fill="#0A1628" />
-        <polygon points="58,35 39,36 39,39 58,41" fill="#EA580C" />
-        <polygon points="32,4 37,13 27,13" fill="#0A1628" />
-        <path
-          d="M27 16 H31 a11 16 0 0 1 0 32 H27"
-          fill="none"
-          stroke="#16A34A"
-          strokeWidth="3.5"
-        />
-        <path d="M27 16 V48" fill="none" stroke="#EA580C" strokeWidth="3.5" />
-        <path
-          d="M27 16 H34 a7 7 0 0 1 0 14 H27"
-          fill="none"
-          stroke="#EA580C"
-          strokeWidth="3.5"
-        />
-        <circle cx="33.5" cy="23" r="1.8" fill="#0A1628" />
-      </svg>
+      />
     );
   }
 
-  const mark = (decorative: boolean, decorativeClassName = "size-9 shrink-0") => (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden={decorative || undefined}
-      role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "Primal Directive"}
-      className={decorative ? decorativeClassName : (className ?? "size-10 shrink-0")}
-    >
-      <rect x="4" y="16" width="28" height="8" fill={structure} />
-      <rect x="4" y="40" width="28" height="8" fill={structure} />
-      <rect x="50" y="16" width="10" height="8" fill={structure} />
-      <rect x="50" y="40" width="10" height="8" fill={structure} />
-      <polygon points="38,4 49,4 43,60 32,60" fill={cut} />
-      <polygon points="40.5,23 49.5,32 40.5,41 32.5,32" fill={structure} />
-      {bolt ? <circle cx="40.5" cy="32" r="3.2" fill={bolt} /> : null}
-    </svg>
-  );
-
-  if (variant === "mark" || mono) return mark(false);
-
-  const stackedTitle = variant === "stacked";
+  const stacked = variant === "stacked";
   const wordmark = (
     <>
       <span
         className={cn(
           "font-display leading-none font-extrabold whitespace-nowrap",
-          stackedTitle ? "text-base tracking-[0.18em]" : "text-xs tracking-[0.12em]",
+          stacked ? "text-base tracking-[0.24em]" : "text-xs tracking-[0.2em]",
         )}
       >
         PRIMAL DIRECTIVE
       </span>
       <span
         className={cn(
-          "leading-none font-bold tracking-[0.28em] whitespace-nowrap",
-          stackedTitle ? "text-[10px]" : "text-[8.5px]",
-          !mono && "text-[#EA580C]",
+          "leading-none font-bold tracking-[0.32em] whitespace-nowrap text-[#FF5A1F]",
+          stacked ? "text-[10px]" : "text-[8.5px]",
         )}
       >
         ARTIST COMMAND CENTER
@@ -104,15 +115,14 @@ export function BrandLogo({
     </>
   );
 
-  if (variant === "stacked") {
+  if (stacked) {
     return (
       <span
         role="img"
         aria-label="Primal Directive"
         className={cn("inline-flex flex-col items-center gap-3 text-center", className)}
-        style={tone ? { color: structure } : undefined}
       >
-        {mark(true, "size-14 shrink-0")}
+        <TrussMark className="size-14 shrink-0" />
         <span className="flex flex-col items-center gap-1.5">{wordmark}</span>
       </span>
     );
@@ -123,9 +133,8 @@ export function BrandLogo({
       role="img"
       aria-label="Primal Directive"
       className={cn("inline-flex items-center gap-2.5", className)}
-      style={tone ? { color: structure } : undefined}
     >
-      {mark(true)}
+      <TrussMark className="size-9 shrink-0" />
       <span className="flex flex-col gap-1.5">{wordmark}</span>
     </span>
   );
