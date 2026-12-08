@@ -81,6 +81,9 @@ function SignInScreen() {
           Sign in to access your private pipeline, gigs, people, calendar, money,
           Advisor, Tour, Merch, and Tasks. Each account gets its own workspace data.
         </p>
+        <p className="mt-3 rounded-lg border border-[#EA580C]/30 bg-[#EA580C]/10 px-3 py-2 text-[11px] font-semibold text-[#ffb088]">
+          Friends beta · Full workspace access, no payment required.
+        </p>
         <div className="mt-6">
           <SignInButtons />
         </div>

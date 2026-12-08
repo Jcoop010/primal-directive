@@ -219,3 +219,19 @@
   .command-link[aria-current="page"] { background-image: none; }
   details[open] > summary { color: Highlight; }
 }
+
+/* Print: the Road Day Sheet is the printable surface (the dark shell is
+   print:hidden). Force paper-legible rendering and sane page margins. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000;
+  }
+  body {
+    background-image: none;
+  }
+}

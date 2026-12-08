@@ -120,16 +120,27 @@ function Account() {
           )}
           <div className="flex flex-wrap gap-3">
             <Button
-              disabled={vaultBusy || billing?.plan === "off_season_vault"}
+              disabled={
+                vaultBusy || billing?.plan === "off_season_vault" || billing?.enabled === false
+              }
               onClick={startVault}
             >
-              {vaultBusy
-                ? "Opening Stripe…"
-                : billing?.plan === "off_season_vault"
-                  ? "Vault active"
-                  : `Switch to Off-Season Vault — $${PLAN_META.off_season_vault.unitAmountCents / 100}/mo`}
+              {billing?.plan === "off_season_vault"
+                ? "Vault active"
+                : vaultBusy
+                  ? "Opening Stripe…"
+                  : billing?.enabled === false
+                    ? "Vault checkout opens soon"
+                    : `Switch to Off-Season Vault — $${PLAN_META.off_season_vault.unitAmountCents / 100}/mo`}
             </Button>
           </div>
+          {billing?.enabled === false && (
+            <p className="rounded-xl border border-[#EA580C]/35 bg-[#EA580C]/10 p-3 text-xs text-soft">
+              <span className="font-bold text-[#EA580C]">Friends beta:</span> billing is off, so
+              the Vault is not needed yet and nothing here will charge you. Full workspace access
+              stays open.
+            </p>
+          )}
           <p className="text-xs text-muted">
             If you have an active monthly subscription, cancel it in Manage billing first — then
             Vault checkout keeps your workspace at the retention rate.

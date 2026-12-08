@@ -19,6 +19,15 @@ export const billingStatus = createServerFn({ method: "GET" })
     ...billingConfiguration(),
   }));
 
+/**
+ * Public billing availability booleans only (never credential values or
+ * Price ids), so public pages can present an honest checkout state while
+ * billing is disabled instead of failing at the first click.
+ */
+export const billingAvailability = createServerFn({ method: "GET" }).handler(async () => ({
+  enabled: billingConfiguration().enabled,
+}));
+
 export const startCheckout = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(z.object({ plan: z.enum(CHECKOUT_PLANS) }))
