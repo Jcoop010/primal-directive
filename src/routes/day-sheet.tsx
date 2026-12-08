@@ -267,7 +267,7 @@ function RoadDaySheetPage() {
         )}
       >
         {/* Header */}
-        <header className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-start sm:justify-between print:border-neutral-300">
+        <header className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-start sm:justify-between print:break-inside-avoid print:border-neutral-300">
           <div className="flex min-w-0 items-start gap-3">
             <BrandLogo
               variant="mark"
@@ -319,7 +319,7 @@ function RoadDaySheetPage() {
         </header>
 
         {/* Chronological Run-of-Show Timeline */}
-        <section aria-label="Run of show timeline">
+        <section aria-label="Run of show timeline" className="print:break-inside-avoid">
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted print:text-neutral-700">
             <Clock className="size-3.5 text-[#E25822] print:text-neutral-700" /> Run of Show
           </div>
@@ -341,7 +341,7 @@ function RoadDaySheetPage() {
         </section>
 
         {/* Venue & Production Logistics */}
-        <section aria-label="Venue and production logistics" className="grid gap-3 sm:grid-cols-2">
+        <section aria-label="Venue and production logistics" className="grid gap-3 sm:grid-cols-2 print:break-inside-avoid">
           <div className="rounded-xl border border-line bg-bg/75 p-4 print:border-neutral-300 print:bg-white">
             <div className="text-[10px] font-bold uppercase tracking-wider text-muted print:text-neutral-600">
               Venue address
@@ -408,7 +408,7 @@ function RoadDaySheetPage() {
         {/* Deal & Readiness Snapshot */}
         <section
           aria-label="Deal and readiness snapshot"
-          className="rounded-xl border border-line bg-bg/75 p-4 print:border-neutral-300 print:bg-neutral-50"
+          className="rounded-xl border border-line bg-bg/75 p-4 print:break-inside-avoid print:border-neutral-300 print:bg-neutral-50"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted print:text-neutral-700">

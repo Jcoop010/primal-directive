@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { startCheckout } from "@/lib/billing";
+import { useEffect, useState } from "react";
+import { billingAvailability, startCheckout } from "@/lib/billing";
 import { PLAN_META, type OneTimePassPlan, type PaidPlan } from "@/lib/billing-policy";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
@@ -85,9 +85,24 @@ function formatPrice(plan: PaidPlan): string {
 function Pricing() {
   const [error, setError] = useState("");
   const [busyPlan, setBusyPlan] = useState<PaidPlan | null>(null);
+  const [checkoutAvailable, setCheckoutAvailable] = useState<boolean | null>(null);
   const [passPlan, setPassPlan] = useState<OneTimePassPlan>("weekend_pass");
   const passMeta = PLAN_META[passPlan];
   const passCopy = PASS_COPY[passPlan];
+
+  useEffect(() => {
+    let active = true;
+    billingAvailability()
+      .then((state) => {
+        if (active) setCheckoutAvailable(state.enabled);
+      })
+      .catch(() => {
+        if (active) setCheckoutAvailable(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function checkout(plan: PaidPlan) {
     setBusyPlan(plan);
@@ -120,6 +135,13 @@ function Pricing() {
       {error && (
         <p role="alert" className="rounded-xl border border-line p-4 text-sm">
           {error}
+        </p>
+      )}
+      {checkoutAvailable === false && (
+        <p className="rounded-xl border border-[#EA580C]/35 bg-[#EA580C]/10 p-4 text-sm text-soft">
+          <span className="font-bold text-[#EA580C]">Friends beta:</span> checkout is not open
+          yet, so every plan is free to explore right now. Nothing will be charged until Stripe
+          billing is enabled.
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-3">
@@ -161,8 +183,15 @@ function Pricing() {
               </li>
             ))}
           </ul>
-          <Button disabled={busyPlan !== null} onClick={() => void checkout(passPlan)}>
-            {busyPlan === passPlan ? "Opening Stripe…" : `Select ${passMeta.title}`}
+          <Button
+            disabled={busyPlan !== null || checkoutAvailable === false}
+            onClick={() => void checkout(passPlan)}
+          >
+            {checkoutAvailable === false
+              ? "Checkout opens soon"
+              : busyPlan === passPlan
+                ? "Opening Stripe…"
+                : `Select ${passMeta.title}`}
           </Button>
         </section>
         {SUBSCRIPTION_COPY.map((plan) => {
@@ -194,8 +223,15 @@ function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Button disabled={busyPlan !== null} onClick={() => void checkout(plan.id)}>
-                {busyPlan === plan.id ? "Opening Stripe…" : `Select ${meta.title}`}
+              <Button
+                disabled={busyPlan !== null || checkoutAvailable === false}
+                onClick={() => void checkout(plan.id)}
+              >
+                {checkoutAvailable === false
+                  ? "Checkout opens soon"
+                  : busyPlan === plan.id
+                    ? "Opening Stripe…"
+                    : `Select ${meta.title}`}
               </Button>
             </section>
           );
