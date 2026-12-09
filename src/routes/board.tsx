@@ -157,13 +157,12 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
       <section aria-label="Action Plan" className="command-surface relative isolate mb-0 overflow-hidden rounded-2xl p-4 sm:p-5 lg:col-span-5">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-grid" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" /><div className="relative flex flex-wrap items-start justify-between gap-4">
           <div><div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent"><Sparkles className="size-4" /> ACTION PLAN</div><h2 className="mt-2 font-display text-xl font-extrabold tracking-tight">Your next moves</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">Prioritized from your saved bookings, tasks, finances, and inventory. Updated whenever your workspace changes.</p></div>
-          <Link to="/" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-4 text-xs font-bold text-accent-fg">Ask AI Advisor <ArrowUpRight className="size-4" /></Link>
         </div>
         <div className="relative mt-4 grid gap-2 lg:grid-cols-2">
           {briefing.map((item) => <Link key={item.id} to={item.href} className="group flex items-start justify-between gap-3 rounded-xl border border-line bg-bg/80 p-4 transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><div className="min-w-0"><div className="mb-2 flex items-center gap-2"><span className={cn("size-2 rounded-full", item.priority === "urgent" ? "bg-warn" : item.priority === "important" ? "bg-accent" : "bg-live")} /><span className="text-[10px] font-bold uppercase tracking-widest text-muted">{item.priority}</span></div><h3 className="text-sm font-bold">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-muted">{item.detail}</p></div><ArrowUpRight className="size-4 shrink-0 text-muted group-hover:text-accent" /></Link>)}
         </div>
         <div className="relative mt-3 flex flex-wrap gap-2">{briefing.slice(0, 3).map((item) => <button key={item.id} type="button" onClick={() => { window.sessionStorage.setItem("primal-briefing-prompt", makeBriefingActionPrompt(item)); window.location.assign("/"); }} className="min-h-10 rounded-lg border border-accent/40 bg-accent/10 px-3 text-xs font-bold text-accent hover:bg-accent/20">Plan: {item.title}</button>)}</div>
-        <p className="relative mt-5 border-t border-line/70 pt-4 text-[11px] text-muted">Workspace intelligence · Rule-based, not externally verified AI research · No messages are sent automatically.</p>
+        <details className="relative mt-4 border-t border-line/70 pt-3"><summary className="text-xs font-semibold text-muted">ⓘ Workspace intelligence</summary><p className="mt-2 text-[11px] leading-relaxed text-muted">Briefings are rule-based summaries of saved workspace records, not externally verified AI research. No messages are sent automatically.</p></details>
         <details className="relative mt-4 border-t border-line/70 pt-3">
           <summary className="text-xs font-semibold text-muted">Band Pulse · show readiness and follow-through</summary>
           <div className="mt-3">      <Card>
@@ -313,18 +312,10 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
       </section>
       <section aria-label="Booking intelligence" className="mt-0 mb-0 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:col-span-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><Eyebrow>Booking Intelligence</Eyebrow><h2 className="mt-2 font-display text-xl font-bold">Opportunity priorities</h2><p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">Transparent readiness ranking from your saved pipeline. Scores are heuristic, not predicted booking probability. Revenue and dates count only when entered as actual terms.</p></div>
+          <div><Eyebrow>Booking Intelligence</Eyebrow><h2 className="mt-2 font-display text-xl font-bold">Opportunity priorities</h2><details className="mt-2"><summary className="text-xs font-semibold text-muted">ⓘ Ranking methodology</summary><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted">Readiness ranking is heuristic, not predicted booking probability. Revenue and dates count only when entered as actual terms.</p></details></div>
           <Link to="/gigs" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-soft hover:text-accent">Manage opportunities →</Link>
         </div>
-        {bookingLeads.length === 0 ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line p-4">
-            <p className="text-sm text-muted">No active booking opportunities yet.</p>
-            <div className="flex flex-wrap gap-2">
-              <Link to="/gigs" className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-fg">+ Add Opportunity</Link>
-              <Link to="/signals" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-soft">Find Venues</Link>
-            </div>
-          </div>
-        ) : (
+        {bookingLeads.length === 0 ? null : (
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {bookingLeads.map(({ gig, score }) => (
               <button type="button" key={gig.id} onClick={() => useMusician.getState().openGig(gig.id)} className="rounded-xl border border-line bg-bg p-4 text-left transition-colors hover:border-accent/50">
@@ -334,7 +325,7 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
             ))}
           </div>
         )}
-        <p className="mt-3 text-[11px] text-muted">Score: confidence 35 pts, recorded research source 25, entered fee 20, entered date 10, progressed pipeline status 10. Does not validate sources, venue capacity, travel cost, or booking availability.</p>
+        <details className="mt-3"><summary className="text-xs font-semibold text-muted">ⓘ Score breakdown and limitations</summary><p className="mt-2 text-[11px] leading-relaxed text-muted">Confidence 35 pts, recorded research source 25, entered fee 20, entered date 10, progressed pipeline status 10. Does not validate sources, venue capacity, travel cost, or booking availability.</p></details>
       </section>
       </div>
 
