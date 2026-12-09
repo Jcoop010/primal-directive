@@ -107,24 +107,6 @@ export function TrussMark({
   );
 }
 
-/** Navy synapse trace accent used beside the staggered wordmark. */
-function TraceAccent({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 120 16"
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke={BRAND_COLORS.structure}
-      strokeWidth="4"
-    >
-      <path d="M2 8 H70 V3 H96" />
-      <circle cx="108" cy="3" r="4" fill={BRAND_COLORS.structure} stroke="none" />
-      <path d="M2 12 H30" />
-    </svg>
-  );
-}
-
 /**
  * Primal Directive brand lockup, per the approved emblem + staggered
  * wordmark: "PRIMAL" over an indented "DIRECTIVE" in safety orange with
