@@ -117,8 +117,6 @@ function AdvisorPage() {
   const [selectedVenues, setSelectedVenues] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [answerMode, setAnswerMode] = useState<"quick" | "detailed" | "research">("quick");
-  const [showMissions, setShowMissions] = useState(true);
-  const [selectedMission, setSelectedMission] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -372,8 +370,6 @@ Thanks,
               type="button"
               onClick={() => {
                 clearChat();
-                setSelectedMission(null);
-                setShowMissions(true);
                 toast("Thread cleared");
               }}
               className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted hover:text-fg"
