@@ -271,7 +271,7 @@ function RoadDaySheetPage() {
           <div className="flex min-w-0 items-start gap-3">
             <BrandLogo
               variant="mark"
-              className="size-10 shrink-0 text-fg print:text-[#0B1524]"
+              className="size-12 shrink-0 text-fg print:text-[#0B1524]"
             />
             <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF5A1F] print:text-neutral-700">
