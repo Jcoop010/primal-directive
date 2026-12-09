@@ -4,7 +4,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { authClient } from "@/lib/auth/client";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUp, LoaderCircle, Sparkles, ShieldCheck, Compass, ArrowUpRight } from "lucide-react";
+import { ArrowUp, LoaderCircle, Sparkles, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,16 +16,41 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({ component: CommandCenterPage });
 function CommandCenterPage() {
- return <div className="space-y-4">
-  <div className="grid min-w-0 gap-5 2xl:grid-cols-12">
-   <section id="advisor" aria-label="AI booking advisor" className="min-w-0 2xl:col-span-5 2xl:order-2">
-    <AdvisorPage />
-   </section>
-   <section id="overview" aria-label="Booking overview" className="min-w-0 2xl:col-span-7 2xl:order-1">
-    <BoardPage embedded />
-   </section>
-  </div>
- </div>;
+  const owner = useCurrentUserState().user?.id ?? null;
+  const [gmailConnection, setGmailConnection] = useState<"checking" | "connected" | "not-connected">("checking");
+  useEffect(() => {
+    let cancelled = false;
+    if (!owner) { setGmailConnection("not-connected"); return; }
+    void authClient.listAccounts().then(({ data }) => {
+      if (cancelled) return;
+      const connected = data?.some((account) => account.providerId === "google" && (account.scopes || []).includes("https://www.googleapis.com/auth/gmail.send"));
+      setGmailConnection(connected ? "connected" : "not-connected");
+    }).catch(() => { if (!cancelled) setGmailConnection("not-connected"); });
+    return () => { cancelled = true; };
+  }, [owner]);
+  async function requestGmailAccess() {
+    if (!owner) return;
+    try {
+      const result = await authClient.linkSocial({ provider: "google", scopes: ["https://www.googleapis.com/auth/gmail.send"], callbackURL: "/" });
+      if (result.error) toast("Gmail authorization could not start. Check Google OAuth settings.");
+    } catch { toast("Gmail authorization unavailable."); }
+  }
+  return (
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">Command Center</h1>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => gmailConnection !== "connected" && void requestGmailAccess()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-soft hover:border-live/50 hover:text-fg">
+            <span className={cn("size-2 rounded-full", gmailConnection === "connected" ? "bg-live" : "bg-muted")} />
+            {gmailConnection === "connected" ? "Gmail connected" : "Connect Gmail"}
+          </button>
+          <Button onClick={() => useMusician.getState().openGig()} className="min-h-10 rounded-lg px-4 text-xs font-bold">+ New Gig</Button>
+        </div>
+      </header>
+      <AdvisorPage />
+      <BoardPage embedded />
+    </div>
+  );
 }
 
 const SUGGESTIONS = [
@@ -90,7 +115,6 @@ function AdvisorPage() {
   const clearChat = useMusician((s) => s.clearChat);
   const [input, setInput] = useState("");
   const [selectedVenues, setSelectedVenues] = useState<string[]>([]);
-  const [gmailConnection, setGmailConnection] = useState<"checking" | "connected" | "not-connected">("checking");
   const [busy, setBusy] = useState(false);
   const [answerMode, setAnswerMode] = useState<"quick" | "detailed" | "research">("quick");
   const [showMissions, setShowMissions] = useState(true);
@@ -159,38 +183,6 @@ function AdvisorPage() {
     }
   }
 
-  useEffect(() => {
-    let cancelled = false;
-    if (!owner) {
-      setGmailConnection("not-connected");
-      return;
-    }
-    void authClient.listAccounts().then(({ data }) => {
-      if (cancelled) return;
-      const connected = data?.some((account) =>
-        account.providerId === "google" &&
-        (account.scopes || []).includes("https://www.googleapis.com/auth/gmail.send")
-      );
-      setGmailConnection(connected ? "connected" : "not-connected");
-    }).catch(() => {
-      if (!cancelled) setGmailConnection("not-connected");
-    });
-    return () => { cancelled = true; };
-  }, [owner]);
-
-  async function requestGmailAccess() {
-    if (!owner) return;
-    try {
-      const result = await authClient.linkSocial({
-        provider: "google",
-        scopes: ["https://www.googleapis.com/auth/gmail.send"],
-        callbackURL: "/",
-      });
-      if (result.error) toast("Gmail authorization could not start. Check Google OAuth settings.");
-    } catch {
-      toast("Gmail authorization unavailable.");
-    }
-  }
 
   const followUps = pipelineGigs
     .filter((gig) => ACTIVE_BOOKING_STATUSES.includes(gig.status))
@@ -294,83 +286,6 @@ Thanks,
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5">
-      <section
-        className="command-surface relative isolate overflow-hidden rounded-2xl px-5 py-6 sm:px-8 sm:py-8"
-        aria-label="AI Advisor introduction"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-grid" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" />
-        <div className="relative flex flex-wrap items-start justify-between gap-5">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-accent command-kicker">
-              <Sparkles className="size-4" /> BOOKING INTELLIGENCE / YOUR NEXT SHOW
-            </div>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Book the right room. <span className="text-accent">Build the next tour.</span>
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-soft">
-              Your AI booking agent for venue discovery, personalized pitches, follow-ups, and
-              smarter routing. Work from your real artist profile and pipeline; verify venue details
-              before outreach.
-            </p>
-          </div>
-          <div className="flex flex-col gap-2 text-[11px] font-semibold text-soft">
-            <span className="flex items-center gap-2 rounded-full border border-live/25 bg-live/10 px-3 py-2">
-              <span className="size-2 rounded-full bg-live" /> BOOKING WORKSPACE
-            </span>
-            <span className="flex items-center gap-2 px-3">
-              <ShieldCheck className="size-4 text-info" /> Sources require verification
-            </span>
-          </div>
-        </div>
-        <div className="relative mt-6 flex flex-wrap items-center gap-2 border-t border-line/70 pt-4">
-          <button
-            type="button"
-            onClick={() => setShowMissions((visible) => !visible)}
-            aria-expanded={showMissions}
-            aria-controls="booking-missions"
-            className="mr-2 flex min-h-9 items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-fg"
-          >
-            <Compass className="size-4" />{" "}
-            {showMissions ? "Hide booking actions" : "Show booking actions"}
-          </button>
-          {showMissions ? (
-            <div
-              id="booking-missions"
-              className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2"
-              aria-label="Booking agent quick actions"
-            >
-              {SUGGESTIONS.map((s, i) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setSelectedMission(i);
-                    void send(s.q);
-                  }}
-                  aria-label={`Start booking mission: ${s.label}`}
-                  className={cn(
-                    "group flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors disabled:opacity-50",
-                    i === 1 || selectedMission === i
-                      ? "border-accent/50 bg-accent/10 text-fg hover:bg-accent/15"
-                      : "border-line-strong bg-bg/75 text-soft hover:border-accent/60 hover:text-fg",
-                  )}
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="text-[10px] font-bold tabular text-muted">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {s.label}
-                  </span>
-                  <ArrowUpRight className="size-4 shrink-0 text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </section>
-
       {uniqueLeads.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2 p-3" aria-label="Booking campaign preparation">
           <span className="mr-auto text-xs font-semibold">
@@ -383,19 +298,6 @@ Thanks,
           <span className="w-full text-[11px] text-muted">Drafts only. No messages are sent. Verify contacts and EPK links before outreach.</span>
         </div>
       ) : null}
-      <details className="rounded-xl border border-line bg-surface-2 p-3">
-        <summary className="cursor-pointer text-sm font-semibold">Gmail connection · {gmailConnection === "connected" ? "send permission granted" : gmailConnection === "checking" ? "checking" : "not connected"}</summary>
-        <p className="mt-2 text-xs text-muted">
-          Optional Google authorization for future approval-based booking outreach. Connecting grants the app permission to send Gmail messages, but this release does not send messages, read inboxes, or sync replies.
-        </p>
-        {gmailConnection !== "connected" ? (
-          <Button size="sm" className="mt-2" disabled={!owner} onClick={() => void requestGmailAccess()}>
-            Authorize Gmail sending
-          </Button>
-        ) : (
-          <p className="mt-2 text-xs text-soft">Gmail permission recorded. Continue using reviewed email drafts; automatic sends are disabled.</p>
-        )}
-      </details>
       {followUps.length > 0 ? (
         <details className="rounded-xl border border-line bg-surface-2 p-3">
           <summary className="cursor-pointer text-sm font-semibold">
@@ -457,7 +359,7 @@ Thanks,
           </div>
         </details>
       ) : null}
-      <Card className="command-surface flex min-h-[min(62dvh,38rem)] flex-1 flex-col overflow-hidden rounded-2xl p-0">
+      <Card className="command-surface flex flex-col overflow-hidden rounded-2xl p-0">
         <div className="flex items-center justify-between border-b border-line bg-surface/80 px-4 py-3">
           <strong className="flex items-center gap-2 text-sm">
             <span className="grid size-8 place-items-center rounded-lg bg-accent/15 text-accent">
@@ -505,7 +407,8 @@ Thanks,
             </button>
           ))}
         </div>
-        <div ref={scroller} className="min-h-0 min-w-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-6">
+        {chat.some((message) => message.role === "user") || busy ? (
+        <div ref={scroller} className="min-w-0 space-y-4 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-6">
           {chat.map((m) => (
             <div
               key={m.id}
@@ -729,14 +632,17 @@ Thanks,
           ) : null}
         </div>
 
-        <div className="flex max-w-full gap-2 overflow-x-auto overscroll-x-contain px-3 pb-2">
+        </div>
+        ) : null}
+
+        <div className="flex max-w-full flex-nowrap gap-2 overflow-x-auto overscroll-x-contain px-3 pb-2">
           {SUGGESTIONS.map((s) => (
             <button
               key={s.label}
               type="button"
               disabled={busy}
               onClick={() => send(s.q)}
-              className="shrink-0 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[10px] font-semibold text-soft hover:border-muted disabled:opacity-50"
+              className="shrink-0 rounded-full border border-line bg-surface-2 px-3 py-2 text-[11px] font-semibold text-soft hover:border-accent/50 disabled:opacity-50"
             >
               {s.label}
             </button>
