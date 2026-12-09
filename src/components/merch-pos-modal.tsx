@@ -155,7 +155,7 @@ export function MerchPosModal({
       className="fixed inset-0 z-[80] flex flex-col bg-[#05080d] text-fg"
     >
       {/* Top POS Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B365D] bg-[#0A0C10] px-4 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1B365D] bg-[#0B1524] px-4 py-3">
         <div className="flex items-center gap-2.5">
           <div className="grid size-9 place-items-center rounded-lg bg-[#FF5A1F]/20 text-[#FF5A1F]">
             <ShoppingBag className="size-4" />
@@ -228,7 +228,7 @@ export function MerchPosModal({
                       soldOut
                         ? "border-line/50 bg-surface/40 opacity-45"
                         : qty > 0
-                          ? "border-[#FF5A1F] bg-[#0A0C10] shadow-[0_0_24px_rgba(226,88,34,0.22)]"
+                          ? "border-[#FF5A1F] bg-[#0B1524] shadow-[0_0_24px_rgba(226,88,34,0.22)]"
                           : "border-[#1B365D] bg-[#0c1420] hover:border-[#FF5A1F]/70",
                     )}
                   >
@@ -289,7 +289,7 @@ export function MerchPosModal({
         </div>
 
         {/* Right Tender & Ring Dock */}
-        <aside className="flex flex-col justify-between border-t border-[#1B365D] bg-[#0A0C10]/95 p-4 lg:col-span-4 lg:border-t-0 lg:border-l">
+        <aside className="flex flex-col justify-between border-t border-[#1B365D] bg-[#0B1524]/95 p-4 lg:col-span-4 lg:border-t-0 lg:border-l">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-muted">Current order</span>

@@ -334,7 +334,7 @@ export function TourRouteMap({
       {chartData.length > 0 ? (
         <section
           aria-label="Stop-by-stop net yield chart"
-          className="rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-4 shadow-card"
+          className="rounded-2xl border border-[#1B365D] bg-[#0B1524]/90 p-4 shadow-card"
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -355,7 +355,7 @@ export function TourRouteMap({
                 <Tooltip
                   cursor={{ fill: "rgba(255, 90, 31, 0.08)" }}
                   contentStyle={{
-                    backgroundColor: "#0A0C10",
+                    backgroundColor: "#0B1524",
                     borderColor: "#1B365D",
                     borderRadius: "10px",
                     fontSize: "12px",

@@ -12,7 +12,7 @@ import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Primal Directive";
-const PRODUCTION_ORIGIN = "https://primal-directive-loose-ends-co.vercel.app";
+const PRODUCTION_ORIGIN = "https://primaldirective.tech";
 const CORRIDOR_STATES = "WV, PA, OH, KY, VA, DC, TN, NC, IN, IL";
 
 const usd = (plan: keyof typeof PLAN_META) =>
@@ -94,7 +94,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
       { title: APP_NAME },
-      { name: "theme-color", content: "#0A0C10" },
+      { name: "theme-color", content: "#0B1524" },
       {
         name: "description",
         content:
@@ -108,13 +108,17 @@ export const Route = createRootRoute({
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: APP_NAME },
+      { property: "og:image", content: `${PRODUCTION_ORIGIN}/og-image.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "preconnect",

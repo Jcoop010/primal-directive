@@ -25,9 +25,9 @@
     <use href="#wing"/>
     <g transform="translate(1024,0) scale(-1,1)"><use href="#wing"/></g>
     <path d="M308 322 H408 L472 388 V464 L408 522 H374 V655 H308 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
-    <path d="M374 394 H403 L425 417 V447 L403 469 H374 Z" fill="#0A0C10" stroke="#FF5A1F" stroke-width="7"/>
+    <path d="M374 394 H403 L425 417 V447 L403 469 H374 Z" fill="#0B1524" stroke="#FF5A1F" stroke-width="7"/>
     <path d="M554 322 H644 L732 402 V568 L644 655 H554 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
-    <path d="M620 397 H639 L680 434 V536 L639 575 H620 Z" fill="#0A0C10" stroke="#FF5A1F" stroke-width="7"/>
+    <path d="M620 397 H639 L680 434 V536 L639 575 H620 Z" fill="#0B1524" stroke="#FF5A1F" stroke-width="7"/>
     <g fill="none" stroke="#FF5A1F" stroke-width="7">
       <path d="M400 565 V640 H470 V705"/>
       <path d="M437 565 V612 H487"/>
@@ -40,11 +40,11 @@
     </g>
     <rect x="506" y="272" width="12" height="470" fill="#FF5A1F"/>
     <polygon points="512,165 542,258 526,330 498,330 482,258" fill="#FF5A1F"/>
-    <polygon points="512,222 522,247 512,272 502,247" fill="#0A0C10"/>
+    <polygon points="512,222 522,247 512,272 502,247" fill="#0B1524"/>
     <polygon points="512,466 544,502 512,538 480,502" fill="#FF5A1F"/>
-    <polygon points="512,490 520,502 512,514 504,502" fill="#0A0C10"/>
+    <polygon points="512,490 520,502 512,514 504,502" fill="#0B1524"/>
     <polygon points="512,860 542,760 526,692 498,692 482,760" fill="#FF5A1F"/>
-    <polygon points="512,740 522,765 512,790 502,765" fill="#0A0C10"/>
+    <polygon points="512,740 522,765 512,790 502,765" fill="#0B1524"/>
   </g>
   <text x="84" y="32" font-family="'Syne', 'IBM Plex Sans', Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="6" fill="#FF5A1F">PRIMAL DIRECTIVE</text>
   <text x="85" y="50" font-family="'IBM Plex Sans', Arial, sans-serif" font-size="9" font-weight="700" letter-spacing="4.5" fill="#1B365D">ARTIST COMMAND CENTER</text>

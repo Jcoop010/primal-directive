@@ -185,7 +185,7 @@ export function SettlementLeakAuditorPanel(props: {
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/90 p-3.5">
+    <div className="space-y-3 rounded-xl border border-[#1B365D] bg-[#0B1524]/90 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#ffb088]">

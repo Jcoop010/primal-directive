@@ -391,7 +391,7 @@ function GigForm({
       {/* Sticky Pre-Show Net Yield & Settlement Summary Bar */}
       <div
         aria-label="Live pre-show net yield summary"
-        className="sticky top-0 z-10 -mx-5 border-y border-[#1B365D] bg-[#0A0C10]/95 px-5 py-2.5 backdrop-blur-md"
+        className="sticky top-0 z-10 -mx-5 border-y border-[#1B365D] bg-[#0B1524]/95 px-5 py-2.5 backdrop-blur-md"
       >
         <div className="grid grid-cols-4 gap-2 text-center">
           <div className="min-w-0">
@@ -717,7 +717,7 @@ function GigForm({
         aria-label="Booking stage and readiness"
         className={
           activeTab === "overview"
-            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/80 p-3.5"
+            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0B1524]/80 p-3.5"
             : "hidden"
         }
       >
@@ -773,7 +773,7 @@ function GigForm({
         aria-label="Outreach draft"
         className={
           activeTab === "pitch"
-            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/80 p-3.5"
+            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0B1524]/80 p-3.5"
             : "hidden"
         }
       >
@@ -1049,7 +1049,7 @@ function GigForm({
         aria-label="Show advance and day-of-show logistics"
         className={
           activeTab === "advance"
-            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0A0C10]/80 p-3.5"
+            ? "space-y-3 rounded-xl border border-[#1B365D] bg-[#0B1524]/80 p-3.5"
             : "hidden"
         }
       >

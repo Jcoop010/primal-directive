@@ -482,7 +482,7 @@ test("renders the manifest with the per-app name", () => {
     ["192x192", "512x512", "512x512", "180x180"],
   );
   assert.equal(manifest.icons[2].purpose, "maskable");
-  assert.equal(manifest.icons[3].src, "/__grok/icon-180.png");
+  assert.equal(manifest.icons[3].src, "/apple-touch-icon.png");
 });
 
 // Tripwires: the deployed-app path only works if Nitro scans server/ — an

@@ -139,7 +139,7 @@ test("filterAndSortSignals defaults to highest score and filters by status and p
 test("POST /api/intake/agent-signal rejects missing secret, bad token, and X/Twitter URLs", async () => {
   const sql = await createTestSql();
   const makeReq = (body: unknown, token?: string) =>
-    new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+    new Request("https://primaldirective.tech/api/intake/agent-signal", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -189,7 +189,7 @@ test("POST /api/intake/agent-signal persists score/enrichment, deduplicates, and
     payload: { city: "Nashville, TN", capacity: 400 },
   };
   const makeReq = () =>
-    new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+    new Request("https://primaldirective.tech/api/intake/agent-signal", {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -263,7 +263,7 @@ test("convertSignalToLeadInDb creates one status='lead' gig in app_state and is 
   await sql.query(
     `insert into "user" ("id", "name", "email", "emailVerified") values ('artist-1', 'Test Band', 'band@example.com', true)`,
   );
-  const req = new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+  const req = new Request("https://primaldirective.tech/api/intake/agent-signal", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer test-secret" },
     body: JSON.stringify({
@@ -579,7 +579,7 @@ test("computeMultiDateRunRollup aggregates forecast & settled actuals and flags 
 
 test("migration 0015 persists post-show settlement columns and run_label on public.agent_signals", async () => {
   const sql = await createTestSql();
-  const req = new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+  const req = new Request("https://primaldirective.tech/api/intake/agent-signal", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer test-secret" },
     body: JSON.stringify({
@@ -680,7 +680,7 @@ test("buildVenueAdvanceEmail and buildBandCallSheetText format populated schedul
 
 test("migration 0016 persists show advance schedule and logistics columns on public.agent_signals", async () => {
   const sql = await createTestSql();
-  const req = new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+  const req = new Request("https://primaldirective.tech/api/intake/agent-signal", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer test-secret" },
     body: JSON.stringify({
@@ -752,7 +752,7 @@ test("migration 0017 enables RLS on automation_runs and enforces per-user tenant
       ('artist-2', 'Band Two', 'two@example.com', true)`,
   );
 
-  const req = new Request("https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal", {
+  const req = new Request("https://primaldirective.tech/api/intake/agent-signal", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer test-secret" },
     body: JSON.stringify({

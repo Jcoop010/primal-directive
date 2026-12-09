@@ -4,7 +4,7 @@ export type BrandLogoVariant = "mark" | "horizontal" | "stacked" | "mono";
 
 /** Primal Directive brand tokens (approved winged PD synapse lockup). */
 export const BRAND_COLORS = {
-  ground: "#0A0C10",
+  ground: "#0B1524",
   structure: "#1B365D",
   accent: "#FF5A1F",
   highlight: "#F8FAFC",
