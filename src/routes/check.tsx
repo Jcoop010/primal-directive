@@ -230,7 +230,7 @@ function PublicLeakCheck() {
         </section>
 
         <section aria-label="Audit results" className="space-y-4">
-          <div className="rounded-2xl border border-line bg-[#0A0C10] p-5">
+          <div className="rounded-2xl border border-line bg-[#0B1524] p-5">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">

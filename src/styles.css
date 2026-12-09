@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 @theme {
-  --color-bg: #0A0C10;
+  --color-bg: #0B1524;
   --color-surface: #101419;
   --color-surface-2: #151a20;
   --color-fg: #f5f7f9;
@@ -18,7 +18,7 @@
   --color-danger: #ff6b6b;
   --color-warn: #ffc36e;
   --color-info: #72a7ff;
-  --color-background: #0A0C10;
+  --color-background: #0B1524;
   --color-foreground: #f5f7f9;
   --color-border: #28313a;
   --color-card: #101419;

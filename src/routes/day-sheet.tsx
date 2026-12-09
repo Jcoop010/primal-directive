@@ -151,7 +151,7 @@ function RoadDaySheetPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 print:max-w-none print:space-y-3 print:text-black">
       {/* Action Bar (hidden when printing) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-3 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1B365D] bg-[#0B1524]/90 p-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/gigs"
@@ -226,7 +226,7 @@ function RoadDaySheetPage() {
             "rounded-2xl border p-4 print:hidden",
             redMode
               ? "border-red-900/80 bg-[#140404] text-red-300"
-              : "border-[#FF5A1F]/45 bg-[#0A0C10]/95 text-fg",
+              : "border-[#FF5A1F]/45 bg-[#0B1524]/95 text-fg",
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -263,7 +263,7 @@ function RoadDaySheetPage() {
           "space-y-4 rounded-2xl border p-5 shadow-card sm:p-6 print:rounded-none print:border-neutral-300 print:bg-white print:p-4 print:text-black print:shadow-none",
           redMode
             ? "border-red-900/80 bg-[#140404] text-red-200 [&_*]:!border-red-950/80"
-            : "border-[#1B365D] bg-[#0A0C10]/95",
+            : "border-[#1B365D] bg-[#0B1524]/95",
         )}
       >
         {/* Header */}
@@ -271,7 +271,7 @@ function RoadDaySheetPage() {
           <div className="flex min-w-0 items-start gap-3">
             <BrandLogo
               variant="mark"
-              className="size-10 shrink-0 text-fg print:text-[#0A0C10]"
+              className="size-10 shrink-0 text-fg print:text-[#0B1524]"
             />
             <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF5A1F] print:text-neutral-700">

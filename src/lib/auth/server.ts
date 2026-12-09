@@ -66,12 +66,13 @@ const LOCAL_DEV_ORIGINS: string[] = [
   "http://127.0.0.1:8081",
   "http://[::1]:8080",
 ];
-const PRODUCTION_HOST = "primal-directive-loose-ends-co.vercel.app";
+const PRODUCTION_HOST = "primaldirective.tech";
 const baseURL = explicitBaseURL ??
   deploymentOrigins[0] ?? {
     allowedHosts: [
       ...previewAllowedHosts,
       ...deploymentOrigins.map((origin) => origin.replace(/^https?:\/\//, "")),
+      "primaldirective.tech",
       "primal-directive-loose-ends-co.vercel.app",
       "localhost",
       "127.0.0.1",
@@ -84,6 +85,7 @@ const baseURL = explicitBaseURL ??
 const trustedOrigins: string[] = [
   ...(explicitBaseURL ? [originForHost(explicitBaseURL)] : []),
   ...deploymentOrigins,
+  "https://primaldirective.tech",
   "https://primal-directive-loose-ends-co.vercel.app",
   ...previewAllowedHosts.flatMap((host) => [`https://${host}`, `http://${host}`]),
   ...LOCAL_DEV_ORIGINS,

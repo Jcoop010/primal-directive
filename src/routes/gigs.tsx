@@ -243,7 +243,7 @@ function GigsPage() {
         <div className="command-surface hidden rounded-xl p-3 md:block"><div className="command-kicker text-muted">Source recorded</div><div className="mt-2 font-display text-3xl font-extrabold tabular">{sourced.length}<span className="text-sm text-muted"> / {active.length}</span></div><p className="mt-1 text-xs text-muted">Source recorded ≠ verified</p></div>
         <div className="command-surface hidden rounded-xl p-4 md:block"><div className="command-kicker text-muted">Open pipeline</div><div className="mt-2 font-display text-2xl font-extrabold tabular text-live">{money(pipelineValue(gigs))}</div><p className="mt-1 text-xs text-muted">Unconfirmed opportunity value</p></div>
       </section>
-      <section aria-label="Multi-date run roll-up economics" className="mb-4 rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-4 shadow-card">
+      <section aria-label="Multi-date run roll-up economics" className="mb-4 rounded-2xl border border-[#1B365D] bg-[#0B1524]/90 p-4 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5A1F]">

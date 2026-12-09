@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { billingAvailability, startCheckout } from "@/lib/billing";
 import { PLAN_META, type OneTimePassPlan, type PaidPlan } from "@/lib/billing-policy";
 import { BrandLogo } from "@/components/brand-logo";
+import { shouldHideCheckout } from "@/lib/native";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/pricing")({ component: Pricing });
@@ -86,6 +87,7 @@ function Pricing() {
   const [error, setError] = useState("");
   const [busyPlan, setBusyPlan] = useState<PaidPlan | null>(null);
   const [checkoutAvailable, setCheckoutAvailable] = useState<boolean | null>(null);
+  const [nativeApp] = useState(() => shouldHideCheckout());
   const [passPlan, setPassPlan] = useState<OneTimePassPlan>("weekend_pass");
   const passMeta = PLAN_META[passPlan];
   const passCopy = PASS_COPY[passPlan];
@@ -190,10 +192,12 @@ function Pricing() {
             ))}
           </ul>
           <Button
-            disabled={busyPlan !== null || checkoutAvailable === false}
+            disabled={busyPlan !== null || checkoutAvailable === false || nativeApp}
             onClick={() => void checkout(passPlan)}
           >
-            {checkoutAvailable === false
+            {nativeApp
+              ? "Manage passes on the web"
+              : checkoutAvailable === false
               ? "Checkout opens soon"
               : busyPlan === passPlan
                 ? "Opening Stripe…"
@@ -208,7 +212,7 @@ function Pricing() {
               key={plan.id}
               className={`flex flex-col rounded-2xl border p-6 ${
                 featured
-                  ? "border-[#FF5A1F]/70 bg-[#0A0C10]/95 shadow-card"
+                  ? "border-[#FF5A1F]/70 bg-[#0B1524]/95 shadow-card"
                   : "border-line bg-surface"
               }`}
             >
@@ -230,10 +234,12 @@ function Pricing() {
                 ))}
               </ul>
               <Button
-                disabled={busyPlan !== null || checkoutAvailable === false}
+                disabled={busyPlan !== null || checkoutAvailable === false || nativeApp}
                 onClick={() => void checkout(plan.id)}
               >
-                {checkoutAvailable === false
+                {nativeApp
+                  ? "Manage passes on the web"
+                  : checkoutAvailable === false
                   ? "Checkout opens soon"
                   : busyPlan === plan.id
                     ? "Opening Stripe…"

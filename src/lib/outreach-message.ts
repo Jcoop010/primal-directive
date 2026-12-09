@@ -16,7 +16,7 @@ export function messageFingerprint(recipient: string, subject: string, body: str
     .digest("hex");
 }
 export function outreachInternetMessageId(key: string): string {
-  return `<${createHash("sha256").update(key).digest("hex")}@primal-directive-loose-ends-co.vercel.app>`;
+  return `<${createHash("sha256").update(key).digest("hex")}@primaldirective.tech>`;
 }
 export function encodeGmailMessage(input: {
   recipient: string;

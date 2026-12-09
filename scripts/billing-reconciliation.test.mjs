@@ -253,7 +253,7 @@ test("priceFor fails safely when Stripe price env vars are missing (no fallback 
 });
 
 test("APP_ORIGIN follows APP_ORIGIN / BETTER_AUTH_URL and falls back safely", () => {
-  const fallback = "https://primal-directive-loose-ends-co.vercel.app";
+  const fallback = "https://primaldirective.tech";
   assert.equal(resolveAppOrigin({}), fallback);
   assert.equal(
     resolveAppOrigin({ BETTER_AUTH_URL: "https://primaldirective.app/" }),

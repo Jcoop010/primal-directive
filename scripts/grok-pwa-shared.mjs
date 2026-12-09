@@ -88,13 +88,13 @@ export function renderInstallPageHtml(template, { host, url } = {}) {
 
 export function renderWebManifest(hostHeader) {
   const name = appNameFromHost(hostHeader);
-  return JSON.stringify({ name, short_name: name, id: "/", start_url: "/", scope: "/", display: "standalone", background_color: "#0A0C10", theme_color: "#0A0C10", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }, { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/__grok/icon-180.png", sizes: "180x180", type: "image/png" }] }, null, 2);
+  return JSON.stringify({ name, short_name: name, id: "/", start_url: "/", scope: "/", display: "standalone", background_color: "#0B1524", theme_color: "#0B1524", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }, { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }, { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] }, null, 2);
 }
 
 export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
   return [
     ["manifest", '<link rel="manifest" href="/__grok/manifest.webmanifest">'],
-    ["apple-touch-icon", '<link rel="apple-touch-icon" href="/__grok/icon-180.png">'],
+    ["apple-touch-icon", '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'],
     ["apple-mobile-web-app-title", `<meta name="apple-mobile-web-app-title" content="${escapeHtml(appName)}">`],
     ["apple-mobile-web-app-status-bar-style", '<meta name="apple-mobile-web-app-status-bar-style" content="black">'],
     ["theme-color", '<meta name="theme-color" content="#000000">'],
@@ -187,7 +187,7 @@ export function injectGrokPwaHead(html, ctx = {}) {
   const { site, projectId, creator, creatorId, host, cwd } = normalizeHeadContext(ctx), documentTitle = titleFromDocument(html);
   const appName = resolveOgTitle(site, ctx.appName ?? DEFAULT_APP_NAME, host, documentTitle);
   let next = stripShareMetaTags(html);
-  const missing = grokPwaHeadTags(appName).filter(([key]) => key === "manifest" ? !next.includes('href="/__grok/manifest.webmanifest"') : key === "apple-touch-icon" ? !next.includes('href="/__grok/icon-180.png"') : !next.includes(`name="${key}"`)).map(([, tag]) => tag);
+  const missing = grokPwaHeadTags(appName).filter(([key]) => key === "manifest" ? !next.includes('href="/__grok/manifest.webmanifest"') : key === "apple-touch-icon" ? !next.includes('href="/apple-touch-icon.png"') : !next.includes(`name="${key}"`)).map(([, tag]) => tag);
   next = insertAfterHeadOpen(next, grokOgHeadTags({ host, appName, site, documentTitle, cwd }).join(""));
   if (!next.includes("/grok-app-builder/extensions.js")) missing.push(...grokExtensionsHeadTags(projectId));
   else if (projectId && !next.includes('name="grok-project-id"')) missing.push(`<meta name="grok-project-id" content="${escapeHtml(projectId)}">`);

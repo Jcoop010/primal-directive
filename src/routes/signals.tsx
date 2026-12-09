@@ -344,7 +344,7 @@ function SignalsInboxPage() {
 
       <section
         aria-label="Signals triage controls"
-        className="rounded-2xl border border-[#1B365D] bg-[#0A0C10]/90 p-4 shadow-card sm:p-5"
+        className="rounded-2xl border border-[#1B365D] bg-[#0B1524]/90 p-4 shadow-card sm:p-5"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
@@ -640,7 +640,7 @@ function SignalsInboxPage() {
                     : isArchivedOrRejected
                       ? "border-line/70 bg-surface/60 opacity-75"
                       : isHigh
-                        ? "border-[#FF5A1F]/45 bg-[#0A0C10]/95"
+                        ? "border-[#FF5A1F]/45 bg-[#0B1524]/95"
                         : "border-line bg-surface",
                 )}
               >
@@ -711,7 +711,7 @@ function SignalsInboxPage() {
                     </span>
                   ) : null}
                   {signal.billRole ? (
-                    <span className="rounded-full border border-[#1B365D] bg-[#0A0C10] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-soft">
+                    <span className="rounded-full border border-[#1B365D] bg-[#0B1524] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-soft">
                       {signal.billRole.replace("_", " ")}
                     </span>
                   ) : null}
@@ -793,7 +793,7 @@ function SignalsInboxPage() {
                           gapReason: signal.computedGapReason,
                         })
                       }
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#FF5A1F]/60 bg-[#0A0C10] px-3.5 text-xs font-bold text-[#ffb088] hover:border-[#FF5A1F] hover:bg-[#FF5A1F]/15 disabled:opacity-40"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#FF5A1F]/60 bg-[#0B1524] px-3.5 text-xs font-bold text-[#ffb088] hover:border-[#FF5A1F] hover:bg-[#FF5A1F]/15 disabled:opacity-40"
                     >
                       <Music2 className="size-3.5 text-[#FF5A1F]" />
                       {busyKind === "convert" ? "Converting…" : "Convert to Lead"}

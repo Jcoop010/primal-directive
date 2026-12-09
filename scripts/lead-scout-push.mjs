@@ -10,7 +10,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_ENDPOINT =
-  "https://primal-directive-loose-ends-co.vercel.app/api/intake/agent-signal";
+  "https://primaldirective.tech/api/intake/agent-signal";
 const BLOCKED_HOSTS = new Set([
   "x.com",
   "www.x.com",

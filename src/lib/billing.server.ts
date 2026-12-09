@@ -29,8 +29,9 @@ function originFromUrl(raw: string | undefined): string | null {
 export function resolveAppOrigin(env: Record<string, string | undefined> = process.env): string {
   return (
     originFromUrl(env.APP_ORIGIN) ??
+    originFromUrl(env.APP_URL) ??
     originFromUrl(env.BETTER_AUTH_URL) ??
-    "https://primal-directive-loose-ends-co.vercel.app"
+    "https://primaldirective.tech"
   );
 }
 

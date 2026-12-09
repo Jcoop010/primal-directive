@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 const origin = process.env.AUTH_SMOKE_ORIGIN ?? "http://127.0.0.1:8080";
-assert.ok(["http://127.0.0.1:8080", "https://primal-directive-loose-ends-co.vercel.app"].includes(origin));
+assert.ok(["http://127.0.0.1:8080", "https://primaldirective.tech"].includes(origin));
 const r = await fetch(origin + "/api/auth/sign-in/social", {method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({provider:"google",callbackURL:"/",errorCallbackURL:"/"})});
 assert.equal(r.status,200);
 const body = await r.json();
