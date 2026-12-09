@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 280" role="img" aria-labelledby="title">
+<title id="title">Primal Directive</title>
+<rect width="820" height="280" rx="24" fill="#0B1524"/>
+<image href="/brand/logo-mark.svg" x="0" y="0" width="280" height="280"/>
+<g fill="#FF5A1F" font-family="Arial, sans-serif" font-weight="800" letter-spacing="8">
+<text x="310" y="125" font-size="54">PRIMAL</text>
+<text x="310" y="190" font-size="54">DIRECTIVE</text>
+</g>
+<g fill="none" stroke="#FF5A1F" stroke-width="6"><path d="M310 143 H690"/><path d="M310 207 H760"/></g>
+</svg>
