@@ -4,7 +4,7 @@ export type BrandLogoVariant = "mark" | "horizontal" | "stacked" | "mono";
 
 /** Primal Directive brand tokens (approved winged PD synapse lockup). */
 export const BRAND_COLORS = {
-  ground: "#0A0C10",
+  ground: "#0B1524",
   structure: "#1B365D",
   accent: "#FF5A1F",
   highlight: "#F8FAFC",
@@ -107,24 +107,6 @@ export function TrussMark({
   );
 }
 
-/** Navy synapse trace accent used beside the staggered wordmark. */
-function TraceAccent({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 120 16"
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke={BRAND_COLORS.structure}
-      strokeWidth="4"
-    >
-      <path d="M2 8 H70 V3 H96" />
-      <circle cx="108" cy="3" r="4" fill={BRAND_COLORS.structure} stroke="none" />
-      <path d="M2 12 H30" />
-    </svg>
-  );
-}
-
 /**
  * Primal Directive brand lockup, per the approved emblem + staggered
  * wordmark: "PRIMAL" over an indented "DIRECTIVE" in safety orange with
@@ -138,58 +120,11 @@ export function BrandLogo({
   variant?: BrandLogoVariant;
   className?: string;
 }) {
-  if (variant === "mark") {
-    return <TrussMark label="Primal Directive" className={className ?? "size-10 shrink-0"} />;
-  }
   if (variant === "mono") {
-    return (
-      <TrussMark mono label="Primal Directive" className={className ?? "size-10 shrink-0"} />
-    );
+    return <TrussMark mono label="Primal Directive" className={className ?? "size-10 shrink-0"} />;
   }
-
-  if (variant === "stacked") {
-    return (
-      <span
-        role="img"
-        aria-label="Primal Directive"
-        className={cn("inline-flex flex-col items-center gap-4 text-center", className)}
-      >
-        <TrussMark className="size-16 shrink-0" />
-        <span className="flex flex-col items-start gap-1 text-[#FF5A1F]">
-          <span className="flex items-center gap-2">
-            <span className="font-display text-lg leading-none font-extrabold tracking-[0.22em] whitespace-nowrap">
-              PRIMAL
-            </span>
-            <TraceAccent className="h-3 w-16" />
-          </span>
-          <span className="flex items-center gap-2 self-end">
-            <TraceAccent className="h-3 w-10 -scale-x-100" />
-            <span className="font-display text-lg leading-none font-extrabold tracking-[0.22em] whitespace-nowrap">
-              DIRECTIVE
-            </span>
-          </span>
-        </span>
-      </span>
-    );
-  }
-
-  return (
-    <span
-      role="img"
-      aria-label="Primal Directive"
-      className={cn("inline-flex items-center gap-2.5", className)}
-    >
-      <TrussMark className="size-9 shrink-0" />
-      <span className="flex flex-col gap-1.5">
-        <span className="font-display text-xs leading-none font-extrabold tracking-[0.2em] whitespace-nowrap">
-          PRIMAL DIRECTIVE
-        </span>
-        <span className="text-[8.5px] leading-none font-bold tracking-[0.32em] whitespace-nowrap text-[#FF5A1F]">
-          ARTIST COMMAND CENTER
-        </span>
-      </span>
-    </span>
-  );
+  const src = variant === "mark" ? "/brand/logo-mark.svg" : variant === "stacked" ? "/brand/logo-lockup-stacked.svg" : "/brand/logo-lockup.svg";
+  const defaultClass = variant === "mark" ? "size-10 shrink-0" : variant === "stacked" ? "h-36 w-auto max-w-full" : "h-10 w-auto max-w-full";
+  return <img src={src} alt="Primal Directive" className={cn(defaultClass, className)} />;
 }
-
 export default BrandLogo;

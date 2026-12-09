@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Primal Directive">
+<rect width="512" height="512" fill="#0B1524"/>
+<svg x="0" y="0" width="512" height="512" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#0B1524"/>
   <defs>
     <g id="wing">
       <!-- upper swept feather -->
@@ -34,11 +37,11 @@
 
   <!-- P -->
   <path d="M308 322 H408 L472 388 V464 L408 522 H374 V655 H308 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
-  <path d="M374 394 H403 L425 417 V447 L403 469 H374 Z" fill="#0A0C10" stroke="#FF5A1F" stroke-width="7"/>
+  <path d="M374 394 H403 L425 417 V447 L403 469 H374 Z" fill="#0B1524" stroke="#FF5A1F" stroke-width="7"/>
 
   <!-- D -->
   <path d="M554 322 H644 L732 402 V568 L644 655 H554 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
-  <path d="M620 397 H639 L680 434 V536 L639 575 H620 Z" fill="#0A0C10" stroke="#FF5A1F" stroke-width="7"/>
+  <path d="M620 397 H639 L680 434 V536 L639 575 H620 Z" fill="#0B1524" stroke="#FF5A1F" stroke-width="7"/>
 
   <!-- synapse circuit traces (coarse; no micro-ticks) -->
   <g fill="none" stroke="#FF5A1F" stroke-width="7">
@@ -57,9 +60,10 @@
   <!-- settlement needle -->
   <rect x="506" y="272" width="12" height="470" fill="#FF5A1F"/>
   <polygon points="512,165 542,258 526,330 498,330 482,258" fill="#FF5A1F"/>
-  <polygon points="512,222 522,247 512,272 502,247" fill="#0A0C10"/>
+  <polygon points="512,222 522,247 512,272 502,247" fill="#0B1524"/>
   <polygon points="512,466 544,502 512,538 480,502" fill="#FF5A1F"/>
-  <polygon points="512,490 520,502 512,514 504,502" fill="#0A0C10"/>
+  <polygon points="512,490 520,502 512,514 504,502" fill="#0B1524"/>
   <polygon points="512,860 542,760 526,692 498,692 482,760" fill="#FF5A1F"/>
-  <polygon points="512,740 522,765 512,790 502,765" fill="#0A0C10"/>
+  <polygon points="512,740 522,765 512,790 502,765" fill="#0B1524"/>
+</svg>
 </svg>

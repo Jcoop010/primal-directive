@@ -3,7 +3,6 @@ import { ACTIVE_BOOKING_STATUSES } from "@/lib/types";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, CircleAlert, ListChecks, Target, TrendingUp, ArrowRight } from "lucide-react";
 import { Card, Eyebrow } from "@/components/ui/card";
-import { MetricCard } from "@/components/metric-card";
 import { StatusBadge } from "@/components/status-badge";
 import { longDate, money, toIsoDay } from "@/lib/format";
 import { deriveSignals } from "@/lib/signals";
@@ -79,7 +78,6 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
   const upcomingBooked = gigs.filter((gig) => gig.status === "booked" && /^\d{4}-\d{2}-\d{2}$/.test(gig.date) && gig.date >= today).length;
   const completedTasks = tasks.filter((task) => task.status !== "open").length;
   const taskProgress = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0;
-  const topPriority = briefing[0];
 
   return (
     <div className={embedded ? "min-w-0 space-y-4" : "space-y-7"}>
@@ -139,51 +137,35 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
           </div>
         </div>
       </section> : null}
-      {topPriority ? <section aria-label="Top priority" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/30 bg-accent/[.07] px-5 py-4 sm:px-6"><div className="min-w-0"><div className="command-kicker flex items-center gap-2 text-accent"><Target className="size-4" /> YOUR NEXT BEST MOVE</div><h3 className="mt-2 font-display text-lg font-bold">{topPriority.title}</h3><p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">{topPriority.detail}</p></div><Link to={topPriority.href} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 text-xs font-bold text-accent hover:bg-accent/20">Take action <ArrowRight className="size-4" /></Link></section> : null}
-      <section aria-label="Mission Control daily briefing" className="command-surface relative isolate mb-8 overflow-hidden rounded-2xl p-5 sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-grid" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" /><div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div><div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent"><Sparkles className="size-4" /> DAILY MISSION BRIEF</div><h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Your action plan</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">Prioritized from your saved bookings, tasks, finances, and inventory. Updated whenever your workspace changes.</p></div>
-          <Link to="/" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-4 text-xs font-bold text-accent-fg">Ask AI Advisor <ArrowUpRight className="size-4" /></Link>
-        </div>
-        <div className="relative mt-7 grid gap-3 lg:grid-cols-2">
-          {briefing.map((item) => <Link key={item.id} to={item.href} className="group flex items-start justify-between gap-3 rounded-xl border border-line bg-bg/80 p-4 transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><div className="min-w-0"><div className="mb-2 flex items-center gap-2"><span className={cn("size-2 rounded-full", item.priority === "urgent" ? "bg-warn" : item.priority === "important" ? "bg-accent" : "bg-live")} /><span className="text-[10px] font-bold uppercase tracking-widest text-muted">{item.priority}</span></div><h3 className="text-sm font-bold">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-muted">{item.detail}</p></div><ArrowUpRight className="size-4 shrink-0 text-muted group-hover:text-accent" /></Link>)}
-        </div>
-        <div className="relative mt-5 flex flex-wrap gap-2">{briefing.slice(0, 3).map((item) => <button key={item.id} type="button" onClick={() => { window.sessionStorage.setItem("primal-briefing-prompt", makeBriefingActionPrompt(item)); window.location.assign("/"); }} className="min-h-10 rounded-lg border border-accent/40 bg-accent/10 px-3 text-xs font-bold text-accent hover:bg-accent/20">Plan: {item.title}</button>)}</div>
-        <p className="relative mt-5 border-t border-line/70 pt-4 text-[11px] text-muted">Workspace intelligence · Rule-based, not externally verified AI research · No messages are sent automatically.</p>
-      </section>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><Eyebrow>Overview / Booking board</Eyebrow><Link to="/gigs" className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-bold text-soft hover:border-accent hover:text-accent">View pipeline →</Link></div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard label="Collected" value={money(collected)} hint="cash logged" />
-        <MetricCard label="Outstanding" value={money(outstanding)} hint="money to collect" />
-        <MetricCard label="Open pipeline" value={money(pipelineValue(gigs))} hint={`${open.length} opportunities`} />
-        <MetricCard label="Weighted" value={money(Math.round(weightedValue(gigs)))} hint="fee × confidence" />
-      </div>
-      <MetricCard
-        className="mt-3"
-        label="Real gig profit"
-        value={money(profit)}
-        hint={profit < 0 ? "loss after tracked costs" : "after tracked costs"}
-      />
 
-      <section aria-label="Booking intelligence" className="mt-6 mb-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><Eyebrow>Booking Intelligence</Eyebrow><h2 className="mt-2 font-display text-xl font-bold">Opportunity priorities</h2><p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">Transparent readiness ranking from your saved pipeline. Scores are heuristic, not predicted booking probability. Revenue and dates count only when entered as actual terms.</p></div>
-          <Link to="/gigs" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-soft hover:text-accent">Manage opportunities →</Link>
-        </div>
-        {bookingLeads.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-line p-4 text-sm text-muted">No active booking opportunities yet. Research venues with the AI Advisor, verify the sources, and save qualified leads to begin prioritizing.</p> : (
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            {bookingLeads.map(({ gig, score }) => (
-              <button type="button" key={gig.id} onClick={() => useMusician.getState().openGig(gig.id)} className="rounded-xl border border-line bg-bg p-4 text-left transition-colors hover:border-accent/50">
-                <div className="mb-3 text-xs text-muted">Readiness estimate {score}/100 · review required</div>
-                <BookingSummary gig={gig} today={today} />
-              </button>
-            ))}
+      <section aria-label="Booking and financial metrics" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-surface p-3 sm:grid-cols-5">
+        {[
+          { label: "Collected", value: money(collected) },
+          { label: "Outstanding", value: money(outstanding) },
+          { label: "Open pipeline", value: money(pipelineValue(gigs)) },
+          { label: "Weighted", value: money(Math.round(weightedValue(gigs))) },
+          { label: "Real gig profit", value: money(profit) },
+        ].map((metric) => (
+          <div key={metric.label} className="min-w-0 rounded-lg bg-bg/70 px-3 py-2">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">{metric.label}</div>
+            <div className="metric-value mt-1 truncate text-lg font-bold tabular-nums">{metric.value}</div>
           </div>
-        )}
-        <p className="mt-3 text-[11px] text-muted">Score: confidence 35 pts, recorded research source 25, entered fee 20, entered date 10, progressed pipeline status 10. Does not validate sources, venue capacity, travel cost, or booking availability.</p>
+        ))}
+        <Link to="/gigs" className="col-span-2 justify-self-end px-2 pt-1 text-xs font-semibold text-accent sm:col-span-5">View pipeline →</Link>
       </section>
-      <Eyebrow>Band Pulse</Eyebrow>
-      <Card>
+      <div className="grid gap-4 lg:grid-cols-12">
+      <section aria-label="Action Plan" className="command-surface relative isolate mb-0 overflow-hidden rounded-2xl p-4 sm:p-5 lg:col-span-5">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-grid" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" /><div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div><div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-accent"><Sparkles className="size-4" /> ACTION PLAN</div><h2 className="mt-2 font-display text-xl font-extrabold tracking-tight">Your next moves</h2><p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">Prioritized from your saved bookings, tasks, finances, and inventory. Updated whenever your workspace changes.</p></div>
+        </div>
+        <div className="relative mt-4 grid gap-2 lg:grid-cols-2">
+          {briefing.map((item) => <Link key={item.id} to={item.href} className="group flex items-start justify-between gap-3 rounded-xl border border-line bg-bg/80 p-4 transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"><div className="min-w-0"><div className="mb-2 flex items-center gap-2"><span className={cn("size-2 rounded-full", item.priority === "urgent" ? "bg-warn" : item.priority === "important" ? "bg-accent" : "bg-live")} /><span className="text-[10px] font-bold uppercase tracking-widest text-muted">{item.priority}</span></div><h3 className="text-sm font-bold">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-muted">{item.detail}</p>{item.id === "ready" ? <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-accent">+ Add Opportunity <ArrowUpRight className="size-3.5" /></span> : null}</div><ArrowUpRight className="size-4 shrink-0 text-muted group-hover:text-accent" /></Link>)}
+        </div>
+        <div className="relative mt-3 flex flex-wrap gap-2">{briefing.filter((item) => item.id !== "ready").slice(0, 3).map((item) => <button key={item.id} type="button" onClick={() => { window.sessionStorage.setItem("primal-briefing-prompt", makeBriefingActionPrompt(item)); window.location.assign("/"); }} className="min-h-10 rounded-lg border border-accent/40 bg-accent/10 px-3 text-xs font-bold text-accent hover:bg-accent/20">Plan: {item.title}</button>)}</div>
+        <details className="relative mt-4 border-t border-line/70 pt-3"><summary className="text-xs font-semibold text-muted">ⓘ Workspace intelligence</summary><p className="mt-2 text-[11px] leading-relaxed text-muted">Briefings are rule-based summaries of saved workspace records, not externally verified AI research. No messages are sent automatically.</p></details>
+        <details className="relative mt-4 border-t border-line/70 pt-3">
+          <summary className="text-xs font-semibold text-muted">Band Pulse · show readiness and follow-through</summary>
+          <div className="mt-3">      <Card>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">What needs attention</h2>
@@ -325,7 +307,28 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
         <Link to="/tasks" className="mt-4 inline-flex min-h-10 items-center rounded-md bg-accent px-3.5 text-sm font-semibold text-accent-fg">
           Review tasks
         </Link>
-      </Card>
+      </Card></div>
+        </details>
+      </section>
+      <section aria-label="Booking intelligence" className="mt-0 mb-0 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:col-span-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><Eyebrow>Booking Intelligence</Eyebrow><h2 className="mt-2 font-display text-xl font-bold">Opportunity priorities</h2><details className="mt-2"><summary className="text-xs font-semibold text-muted">ⓘ Ranking methodology</summary><p className="mt-2 max-w-xl text-xs leading-relaxed text-muted">Readiness ranking is heuristic, not predicted booking probability. Revenue and dates count only when entered as actual terms.</p></details></div>
+          <Link to="/gigs" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold text-soft hover:text-accent">Manage opportunities →</Link>
+        </div>
+        {bookingLeads.length === 0 ? null : (
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {bookingLeads.map(({ gig, score }) => (
+              <button type="button" key={gig.id} onClick={() => useMusician.getState().openGig(gig.id)} className="rounded-xl border border-line bg-bg p-4 text-left transition-colors hover:border-accent/50">
+                <div className="mb-3 text-xs text-muted">Readiness estimate {score}/100 · review required</div>
+                <BookingSummary gig={gig} today={today} />
+              </button>
+            ))}
+          </div>
+        )}
+        <details className="mt-3"><summary className="text-xs font-semibold text-muted">ⓘ Score breakdown and limitations</summary><p className="mt-2 text-[11px] leading-relaxed text-muted">Confidence 35 pts, recorded research source 25, entered fee 20, entered date 10, progressed pipeline status 10. Does not validate sources, venue capacity, travel cost, or booking availability.</p></details>
+      </section>
+      </div>
+
 
       <Eyebrow>Signals</Eyebrow>
       <Card>

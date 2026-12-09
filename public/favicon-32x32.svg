@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Primal Directive">
+<rect width="32" height="32" fill="#0B1524"/>
+<svg x="0" y="0" width="32" height="32" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#0B1524"/>
+  <defs>
+    <g id="wing">
+      <!-- upper swept feather -->
+      <polygon points="80,205 335,320 335,385 80,270" fill="#1B365D" stroke="#FF5A1F" stroke-width="10"/>
+      <!-- middle feather -->
+      <polygon points="130,355 335,398 335,455 130,415" fill="#1B365D" stroke="#FF5A1F" stroke-width="10"/>
+      <!-- lower feather -->
+      <polygon points="180,460 335,458 335,510 180,488" fill="#1B365D" stroke="#FF5A1F" stroke-width="10"/>
+      <!-- orange truss triangles -->
+      <polygon points="120,238 188,268 125,285" fill="#FF5A1F"/>
+      <polygon points="200,282 262,308 210,322" fill="#FF5A1F"/>
+      <polygon points="275,318 325,340 282,352" fill="#FF5A1F"/>
+      <polygon points="165,378 220,392 170,404" fill="#FF5A1F"/>
+      <polygon points="235,402 285,416 240,426" fill="#FF5A1F"/>
+      <polygon points="210,472 265,474 215,486" fill="#FF5A1F"/>
+      <polygon points="270,480 315,482 275,492" fill="#FF5A1F"/>
+      <!-- diamond nodes -->
+      <polygon points="300,428 310,440 300,452 290,440" fill="#FF5A1F"/>
+    </g>
+  </defs>
+
+  <!-- shield chevrons -->
+  <g fill="none" stroke="#FF5A1F" stroke-width="10">
+    <path d="M308 332 L512 268 L716 332"/>
+    <path d="M332 378 L512 314 L692 378"/>
+    <path d="M300 662 L512 868 L724 662"/>
+    <path d="M338 632 L512 826 L686 632"/>
+  </g>
+
+  <!-- wings -->
+  <use href="#wing"/>
+  <g transform="translate(1024,0) scale(-1,1)"><use href="#wing"/></g>
+
+  <!-- P -->
+  <path d="M308 322 H408 L472 388 V464 L408 522 H374 V655 H308 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
+  <path d="M374 394 H403 L425 417 V447 L403 469 H374 Z" fill="#0B1524" stroke="#FF5A1F" stroke-width="7"/>
+
+  <!-- D -->
+  <path d="M554 322 H644 L732 402 V568 L644 655 H554 Z" fill="#1B365D" stroke="#FF5A1F" stroke-width="12"/>
+  <path d="M620 397 H639 L680 434 V536 L639 575 H620 Z" fill="#0B1524" stroke="#FF5A1F" stroke-width="7"/>
+
+  <!-- synapse circuit traces (coarse; no micro-ticks) -->
+  <g fill="none" stroke="#FF5A1F" stroke-width="7">
+    <path d="M400 565 V640 H470 V705"/>
+    <path d="M437 565 V612 H487"/>
+    <path d="M624 565 V640 H554 V705"/>
+    <path d="M587 565 V612 H537"/>
+  </g>
+  <g fill="#FF5A1F">
+    <circle cx="470" cy="705" r="10"/>
+    <circle cx="487" cy="612" r="8"/>
+    <circle cx="554" cy="705" r="10"/>
+    <circle cx="537" cy="612" r="8"/>
+  </g>
+
+  <!-- settlement needle -->
+  <rect x="506" y="272" width="12" height="470" fill="#FF5A1F"/>
+  <polygon points="512,165 542,258 526,330 498,330 482,258" fill="#FF5A1F"/>
+  <polygon points="512,222 522,247 512,272 502,247" fill="#0B1524"/>
+  <polygon points="512,466 544,502 512,538 480,502" fill="#FF5A1F"/>
+  <polygon points="512,490 520,502 512,514 504,502" fill="#0B1524"/>
+  <polygon points="512,860 542,760 526,692 498,692 482,760" fill="#FF5A1F"/>
+  <polygon points="512,740 522,765 512,790 502,765" fill="#0B1524"/>
+</svg>
+</svg>
