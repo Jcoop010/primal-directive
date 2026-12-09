@@ -69,8 +69,8 @@ export function buildDailyBriefing(
     detail: "Review open conversations and prepare your next outreach.", href: "/gigs",
   });
   if (!items.length) items.push({
-    id: "ready", priority: "opportunity", title: "Your workspace is ready",
-    detail: "Add a booking opportunity or confirm a show to start receiving actionable briefings.", href: "/gigs",
+    id: "ready", priority: "opportunity", title: "Add your first opportunity",
+    detail: "Start your booking pipeline with a saved lead or confirmed show.", href: "/gigs",
   });
   const weight = { urgent: 0, important: 1, opportunity: 2 };
   return items.sort((a, b) => weight[a.priority] - weight[b.priority]);
