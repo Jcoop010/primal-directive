@@ -133,3 +133,9 @@
 - **Production DB & Deploy Live:** Disconnected suspended Vercel Supabase stores (`supabase-carmine-lever`, `supabase-camel-flame`), connected Neon Postgres `neon-cerulean-candle` (`Production` + `Preview`), merged PR #274 into `main` (`8629e7e`), and promoted `dpl_6pWeVE23ggCGZz3cug58Lzw7mmG7` to `primal-directive-loose-ends-co.vercel.app` (all migrations `0001`–`0010` applied).
 - **All 3 Live Smoke Tests PASSED:** `GET /api/health` → `200 {"status":"ok","commit":"8629e7ef5172fede086f609779726c7b781ec248"}`; `scripts/oauth-state-smoke.mjs` → `200` (Google OAuth initiation verified); `POST /api/intake/agent-signal` (`smoke-test-2026-11-27`) → `201` insert + `200` deduplicated.
 - **Next Step:** Copy `AGENT_WEBHOOK_SECRET` from local gitignored `.env.local` into your Grok bot runner and sign into `https://primal-directive-loose-ends-co.vercel.app/signals` to verify the smoke-test signal in the UI.
+
+
+### 2026-12-08 20:25 EST — ChatGPT
+- **Command Center de-bloat (`feat/primal-directive-brand-command-center`):** Replaced the booking marketing hero and duplicate booking-action grid with a compact Command Center header, Gmail connection action, New Gig CTA, and one starter-chip row; the conversation viewport now mounts only after the first user prompt.
+- **Executive dashboard & brand refresh:** Removed the duplicate top-priority banner, replaced tall KPI cards with a compact tabular strip, added SVG lockup/mark/OG assets and a web manifest, updated theme colors and removed superseded logo files.
+- **Verification & next step:** Feature branch prepared for CI review. Local `npm run typecheck`, lint, tests, and build could not run in this connector-only environment; CI must pass before merge or production promotion. Raster PNG/ICO exports from the uploaded artwork remain outstanding.
