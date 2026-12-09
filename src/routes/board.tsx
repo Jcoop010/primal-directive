@@ -3,7 +3,6 @@ import { ACTIVE_BOOKING_STATUSES } from "@/lib/types";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, CircleAlert, ListChecks, Target, TrendingUp, ArrowRight } from "lucide-react";
 import { Card, Eyebrow } from "@/components/ui/card";
-import { MetricCard } from "@/components/metric-card";
 import { StatusBadge } from "@/components/status-badge";
 import { longDate, money, toIsoDay } from "@/lib/format";
 import { deriveSignals } from "@/lib/signals";
@@ -79,7 +78,6 @@ export function BoardPage({ embedded = false }: { embedded?: boolean } = {}) {
   const upcomingBooked = gigs.filter((gig) => gig.status === "booked" && /^\d{4}-\d{2}-\d{2}$/.test(gig.date) && gig.date >= today).length;
   const completedTasks = tasks.filter((task) => task.status !== "open").length;
   const taskProgress = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0;
-  const topPriority = briefing[0];
 
   return (
     <div className={embedded ? "min-w-0 space-y-4" : "space-y-7"}>
