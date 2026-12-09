@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
 <title id="title">Primal Directive — Artist Command Center</title>
 <rect width="1200" height="630" fill="#0B1524"/>
-<svg x="375" y="12" width="450" height="560" viewBox="0 0 700 850"><rect width="700" height="850" fill="#0B1524"/>
+<svg x="390" y="4" width="420" height="420" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#0B1524"/>
   <defs>
     <g id="wing">
       <!-- upper swept feather -->
@@ -65,6 +66,10 @@
   <polygon points="512,490 520,502 512,514 504,502" fill="#0B1524"/>
   <polygon points="512,860 542,760 526,692 498,692 482,760" fill="#FF5A1F"/>
   <polygon points="512,740 522,765 512,790 502,765" fill="#0B1524"/>
-<g fill="#FF5A1F" font-family="Arial,sans-serif" font-weight="800" letter-spacing="12" text-anchor="middle"><text x="350" y="700" font-size="68">PRIMAL</text><text x="350" y="785" font-size="68">DIRECTIVE</text></g></svg>
-<path d="M80 560 H1120" stroke="#FF5A1F" stroke-width="2" opacity=".45"/>
+</svg>
+<g fill="#FF5A1F" font-family="Arial, sans-serif" font-weight="800" letter-spacing="12" text-anchor="middle">
+<text x="600" y="510" font-size="64">PRIMAL</text>
+<text x="600" y="585" font-size="64">DIRECTIVE</text>
+</g>
+<path d="M120 606 H1080" stroke="#FF5A1F" stroke-width="2" opacity=".45"/>
 </svg>
