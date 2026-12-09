@@ -1,0 +1,22 @@
+{
+  "name": "Primal Directive",
+  "short_name": "Primal Directive",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1524",
+  "theme_color": "#0B1524",
+  "icons": [
+    {
+      "src": "/brand/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/logo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
