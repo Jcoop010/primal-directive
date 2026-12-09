@@ -267,9 +267,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 command-grid" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 command-glow" /><div className="relative mx-auto flex max-w-7xl items-end justify-between gap-4">
               <div>
                 
-                <div className="mb-1 hidden items-center gap-2 md:flex"><span className="h-px w-6 bg-accent" /><span className="command-kicker text-accent">Artist operations / {pageTitle}</span></div><h1 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">
-                  {pathname === "/" ? "Command Center" : pageTitle}
-                </h1>
+                <div className="mb-1 hidden items-center gap-2 md:flex"><span className="h-px w-6 bg-accent" /><span className="command-kicker text-accent">Artist operations / {pageTitle}</span></div>{pathname !== "/" ? (
+                  <h1 className="font-display text-2xl font-extrabold tracking-tight md:text-3xl">{pageTitle}</h1>
+                ) : null}
                 <div className="mt-1 hidden text-xs text-muted md:block">{todayLabel()}</div>
               </div>
               <div className="flex items-center gap-2">
